@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portal do Representante · Alvorada Motos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0f2a4d;--n2:#1b4079;--bg:#f3f5f9;--bd:#e2e7ef;--tx:#1b2433;--mt:#64708a;--ok:#14803c;--er:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-variant-numeric:tabular-nums}
+header{background:linear-gradient(90deg,var(--n),var(--n2));color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{display:block;font-size:17px}header span{font-size:12px;opacity:.8}
+main{max-width:1000px;margin:0 auto;padding:18px 16px}
+button{border:0;border-radius:8px;padding:9px 14px;background:var(--n);color:#fff;cursor:pointer;font:inherit;font-weight:600}
+button:hover{filter:brightness(1.15)}.s{background:#e8edf5;color:var(--tx)}header .s{background:rgba(255,255,255,.18);color:#fff}
+input[type=text],input[type=password]{padding:10px 12px;border:1px solid #cfd7e4;border-radius:8px;font:inherit;background:#fff;width:100%}
+#login{max-width:360px;margin:60px auto;background:#fff;border-radius:14px;padding:26px;box-shadow:0 2px 14px rgba(15,42,77,.12);text-align:center}
+#login h2{margin:0 0 4px;color:var(--n)}#login p{color:var(--mt);margin:0 0 16px}#login button{width:100%;margin-top:10px}
+#err{color:var(--er);font-weight:600;margin-top:10px;min-height:20px}
+#drop{position:relative;border:2px dashed #b9c6dd;border-radius:18px;padding:30px 20px;text-align:center;background:linear-gradient(180deg,#fff,#f4f7fc);color:var(--mt);transition:.2s}
+#drop:hover{border-color:var(--n2);box-shadow:0 6px 22px rgba(27,64,121,.12)}
+#drop.over{border-color:var(--n2);background:#eaf1fc;transform:scale(1.01)}
+#drop .ic{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,var(--n),#2f6fd0);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 6px 16px rgba(27,64,121,.35)}
+#drop .tt{font-size:16px;font-weight:700;color:var(--n)}#drop .sb{font-size:13px;margin:2px 0 14px}
+.bt{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--n) 0%,#2f6fd0 100%);box-shadow:0 6px 16px rgba(27,64,121,.32);transition:.18s}
+.bt:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(27,64,121,.4);filter:none}.bt:active{transform:none}
+.bt.sm{padding:8px 16px;font-size:13px;box-shadow:0 3px 10px rgba(27,64,121,.25)}
+.nota{background:#eef5ff;border:1px solid #c9dcf7;border-radius:12px;padding:10px 14px;margin:8px 0;font-size:13px;line-height:1.5}.nota b.t{display:block;color:var(--n);margin-bottom:2px}.nota ul{margin:4px 0 6px;padding-left:18px}.nota .av{background:#fff4e0;border-radius:8px;padding:6px 10px;color:#7a5a00;font-weight:600}
+.sl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fafbfd}
+.fl{margin-top:4px;font-size:12px;color:var(--mt)}.fl span{display:inline-block;background:#eef3fb;border:1px solid #d5e0f2;color:var(--n);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0}
+#res{margin:10px 0;padding:11px 14px;border-radius:10px;display:none;font-weight:600;white-space:pre-line}
+#res.ok{display:block;background:#e3f5e9;color:#14703b}#res.bad{display:block;background:#fdecec;color:#a02020}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px}
+.chip{background:#fff;border:1px solid var(--bd);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--n2);color:#fff;border-color:var(--n2)}
+.bar{display:flex;gap:8px;margin:8px 0;align-items:center}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+th,td{padding:11px 12px;border-bottom:1px solid #edf0f5;text-align:left}tr:last-child td{border-bottom:0}
+th{background:#f6f8fb;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mt)}
+.st{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.stg{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0;display:none}
+.stg h3{margin:0 0 4px;color:var(--n);font-size:15px}.stg .sub{color:var(--mt);font-size:12px;margin-bottom:10px}
+.it{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px;background:#fafbfd}
+.it b{color:var(--n)}.it .v{float:right;font-weight:700}
+.qk{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.qk button{padding:4px 10px;font-size:12px;font-weight:500;border-radius:999px}
+.ob{color:#7a5a00;font-size:12px;margin-top:2px}
+.dc{margin-top:8px;padding:9px;border:1px solid var(--bd);border-radius:10px;background:#fff}.dc label{font-size:12px;color:var(--mt);display:block;margin:6px 0 2px}.dc .rd{display:flex;gap:14px;font-weight:600;font-size:13px}.dc .rd label{display:flex;gap:5px;align-items:center;color:var(--tx);margin:0}.dc input[type=text]{padding:7px 10px}.dc .e{color:var(--er);font-size:12px;font-weight:600;min-height:14px}
+.nv{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;margin:10px 0;display:none}.nv b{color:#7a5a00}.nv div{font-size:13px;margin:3px 0}
+tr.nw td{background:#fffbea}.dg{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:3px}.dg.ok{background:#e3f5e9;color:#14703b}.dg.no{background:#fdecec;color:#a02020}.dt{font-size:12px;color:var(--mt);margin-top:2px}
+.vazio{text-align:center;color:#8793a6;padding:26px}.x{padding:4px 9px;font-size:12px}
+
+
+/* animações de situação: analisando (anel girando + pulso), aguardando (pontos respirando), ok (check que "pula"), não (x que treme) */
+@keyframes anR{to{transform:rotate(360deg)}}
+@keyframes anPop{0%{transform:scale(0) rotate(-40deg);opacity:0}60%{transform:scale(1.4) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes anSh{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes anPu{0%{box-shadow:0 0 0 0 rgba(42,111,219,.5)}70%,100%{box-shadow:0 0 0 9px rgba(42,111,219,0)}}
+@keyframes anDt{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.a-an,.a-wait,.a-ok,.a-no{display:inline-flex;align-items:center;gap:.45em}
+.a-an{animation:anPu 1.8s ease-out infinite}
+.a-an::before{content:'';flex:none;width:.8em;height:.8em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:anR .8s linear infinite}
+.a-wait::before{content:'';flex:none;width:.26em;height:.26em;margin-right:.9em;border-radius:50%;background:currentColor;box-shadow:.5em 0 currentColor,1em 0 currentColor;animation:anDt 1.5s ease-in-out infinite}
+.a-ok::before{content:'✔';flex:none;display:inline-block;animation:anPop .45s cubic-bezier(.3,1.6,.5,1) both}
+.a-no::before{content:'✖';flex:none;display:inline-block;animation:anSh .5s .1s both}
+@media (prefers-reduced-motion:reduce){.a-an,.a-an::before,.a-wait::before,.a-ok::before,.a-no::before{animation:none!important}}
+</style></head><body>
+<header><div><b>Portal do Representante</b><span>Alvorada Motos · Controle de faturamento</span></div><button class="s" id="sair" style="display:none" onclick="sair()">Sair</button></header>
+<div id="cfg" style="display:none;max-width:460px;margin:50px auto;background:#fff;border-radius:14px;padding:26px;box-shadow:0 2px 14px rgba(15,42,77,.12);text-align:center"><h2 style="margin:0 0 4px;color:var(--n)">Configuração inicial</h2><p style="color:var(--mt);margin:0 0 16px">Cole o link do Apps Script (termina em /exec)</p><input type="text" id="urlin" placeholder="https://script.google.com/macros/s/.../exec" onkeydown="if(event.key=='Enter')salvarUrl()"><button style="width:100%;margin-top:10px" onclick="salvarUrl()">Salvar e abrir</button><div id="cerr" style="color:var(--er);font-weight:600;margin-top:10px;min-height:20px"></div></div>
+<div id="login" style="display:none"><h2>Acesso dos representantes</h2><p>Digite a senha para continuar</p><input type="password" id="pw" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key=='Enter')entrar()"><button onclick="entrar()">Entrar</button><div id="err"></div></div>
+<main id="app" style="display:none">
+<div id="drop"><div class="ic">📤</div><div class="tt">Arraste aqui os PDFs dos orçamentos</div><div class="sb">ou escolha os arquivos no seu aparelho</div><button class="bt" onclick="document.getElementById('f').click()">📂 Escolher arquivos</button><input id="f" type="file" accept=".pdf" multiple hidden></div>
+<div class="stg" id="stg"><h3>Revise, informe o CPF/CNPJ e adicione observações</h3><div class="sub">Opcional: informe se o cliente retira, se é entrega em São Luís, se há brinde etc. A observação aparece para o financeiro.</div><div id="stgl"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="s" onclick="cancelar()">Cancelar</button><button id="stgb" onclick="confirmarEnvio()">Enviar para análise</button></div></div>
+<div id="res"></div>
+<div style="margin-top:10px"><button class="bt sm" onclick="soDoc('')">📎 Enviar documentação de um cliente (CPF/CNPJ)</button></div>
+<div id="mdw" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 6px"><h3 style="color:var(--n);font-size:15px;margin:0">📋 Análise de clientes (documentação enviada)</h3><label style="font-size:13px"><input type="checkbox" id="mdme" onchange="mdMe=this.checked;meusDocs()"> só os meus</label></div><div class="dt" style="margin-bottom:6px">Por segurança, o cliente não é identificado: você reconhece pelo nome da vendedora e pela data.</div><table><thead><tr><th>Representante</th><th>Enviado em</th><th>Análise</th><th>Resultado</th></tr></thead><tbody id="mdb"></tbody></table></div>
+<div class="nv" id="nv"></div>
+<div class="chips" id="chips"></div>
+<div class="dt" style="margin:-2px 0 6px">Em análise = financeiro ainda vai analisar · Crédito aprovado = analisado e aprovado · Aguardando cliente = esperando o cliente responder · Autorizado / Não autorizado = resposta do cliente · Reprovado = crédito reprovado · No grupo = já colocado no grupo</div>
+<div class="bar"><input type="text" id="q" placeholder="Buscar nº do orçamento" oninput="draw()"><button class="s" onclick="load()">↻</button></div>
+<table><thead><tr><th>Nº do orçamento</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table>
+</main>
+<script>
+let PDFJS_P=null;function pdfLib(){if(window.pdfjsLib)return Promise.resolve();return PDFJS_P=PDFJS_P||new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}ok()};s.onerror=()=>{PDFJS_P=null;er(new Error('Não consegui carregar o leitor de PDF. Confira a internet e tente de novo.'))};document.head.appendChild(s)})}
+/* >>> COLE AQUI a URL do Apps Script (termina em /exec) <<< */
+let URL_SCRIPT='https://script.google.com/macros/s/AKfycbwzze1xK9pkPx22fyeLiOGX46qj-RxGNxZw8N4OwN3uv5N6gcl93l1OcZiHC0u0CI7q/exec';
+try{const u=new URLSearchParams(location.search).get('u');if(u){localStorage.setItem('urlScript',u);history.replaceState(null,'',location.pathname)}}catch(e){}
+try{const u=localStorage.getItem('urlScript');if(u&&/^COLE_AQUI/.test(URL_SCRIPT))URL_SCRIPT=u}catch(e){}
+const ST={EM_ANALISE:['Em análise','#6b7a90','A'],ERRO_NO_ENVIO:['Em análise','#6b7a90','A'],CREDITO_APROVADO:['Crédito aprovado','#2a6fdb','C'],REPROVADO:['Reprovado','#8a3b3b','R'],AGUARDANDO_CONFIRMACAO:['Aguardando cliente','#d98a00','G'],AGUARDANDO_ANALISE:['Aguardando cliente','#d98a00','G'],AUTORIZADO:['Autorizado ✔','#1a8a4a','U'],NAO_AUTORIZADO:['Não autorizado','#c93030','N']};
+const ACL={EM_ANALISE:'a-wait',ERRO_NO_ENVIO:'a-wait',CREDITO_APROVADO:'a-ok',REPROVADO:'a-no',AGUARDANDO_CONFIRMACAO:'a-wait',AGUARDANDO_ANALISE:'a-wait',AUTORIZADO:'a-ok',NAO_AUTORIZADO:'a-no',APROVADO:'a-ok'};
+const FIL=[['T','Todos'],['A','Em análise'],['C','Crédito aprovado'],['G','Aguardando cliente'],['U','Autorizados'],['N','Não autorizados'],['R','Reprovados'],['P','No grupo']];
+let D=[],fil='T';
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let SR='';try{SR=localStorage.getItem('senhaRep')||''}catch(e){}
+let CID='';try{CID=localStorage.getItem('cid')||'';if(!CID){CID=Math.random().toString(36).slice(2,10);localStorage.setItem('cid',CID)}}catch(e){CID='x'+Math.random().toString(36).slice(2,8)}
+async function api(a,d={}){const r=await fetch(URL_SCRIPT,{method:'POST',body:JSON.stringify({...d,action:a,senhaRep:SR,cid:CID})});const j=await r.json();if(j.erro==='Código de acesso inválido')throw new Error('O Apps Script ainda está na versão antiga. Cole o código v6 e publique uma Nova versão da implantação.');if(j.erro){if(/^Senha/.test(j.erro)&&a!='pubLogin')sair('Senha inválida ou alterada. Entre novamente.');throw new Error(j.erro)}return j}
+async function entrar(){const v=$('#pw').value;if(!v){$('#err').textContent='Digite a senha.';return}SR=v;$('#err').textContent='';try{await api('pubLogin');try{localStorage.setItem('senhaRep',SR)}catch(e){}$('#pw').value='';iniciar()}catch(e){SR='';$('#err').textContent=e.message}}
+function sair(msg){SR='';try{localStorage.removeItem('senhaRep')}catch(e){}iniciar();$('#err').textContent=msg||''}
+/* Filtro por representante: só existe se o link trouxer ?rep=NOME (quem identifica é o analista). Sem isso, mostra tudo, como sempre. */
+(function(){try{const u=new URL(location.href).searchParams;if(u.has('rep')){const v=(u.get('rep')||'').trim();if(v)localStorage.setItem('repFiltro',v);else localStorage.removeItem('repFiltro')}}catch(e){}})();
+function repAtual(){try{return(localStorage.getItem('repFiltro')||'').trim()}catch(e){return''}}
+async function load(){window.__ult=Date.now();const RN=repAtual();try{const j=await api('pubList',RN?{rep:RN}:{});D=j.dados||[];checaMud();draw();meusDocs()}catch(e){$('#res').className='bad';$('#res').textContent='Erro ao atualizar: '+e.message}}
+const ROT={SEM_CONTATO:'Sem contato com o cliente',RETIRA_E_PAGA:'Cliente retira e paga'};
+let NOVO={};
+function snapOf(o){return o.status+(o.grupo?'|G':'')}
+function checaMud(){let ant=null;try{ant=JSON.parse(localStorage.getItem('snap')||'null')}catch(e){}const at={};D.forEach(o=>at[o.numero]=snapOf(o));
+ if(ant){let L=[];try{L=JSON.parse(localStorage.getItem('novs')||'[]')}catch(e){}
+  D.forEach(o=>{const a=ant[o.numero];if(a===undefined||a===at[o.numero])return;const a0=a.split('|')[0],t=[];if(a0!=o.status)t.push('situação: '+(ST[a0]||[a0])[0]+' → <b>'+(ST[o.status]||[o.status])[0]+'</b>');if(o.grupo&&!/\|G/.test(a))t.push('📣 colocado no grupo');if(!t.length)return;L=L.filter(x=>x.n!=o.numero);L.unshift({n:o.numero,t:t.join(' · '),h:new Date().toISOString()})});
+  L=L.slice(0,30);try{localStorage.setItem('novs',JSON.stringify(L))}catch(e){}}
+ try{localStorage.setItem('snap',JSON.stringify(at))}catch(e){}
+ let L=[];try{L=JSON.parse(localStorage.getItem('novs')||'[]')}catch(e){}NOVO={};L.forEach(x=>NOVO[x.n]=1);
+ const nv=$('#nv');if(L.length){nv.style.display='block';nv.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>🔔 Novidades ('+L.length+')</b><button class="s x" onclick="limpaNov()">Marcar como visto</button></div>'+L.slice(0,8).map(x=>'<div><b>#'+esc(x.n)+'</b> — '+x.t+' <span style="color:var(--mt)">('+new Date(x.h).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')</span></div>').join('')}else nv.style.display='none';
+ try{document.title=(L.length?'('+L.length+') ':'')+'Portal do Representante · Alvorada Motos'}catch(e){}}
+function limpaNov(){try{localStorage.setItem('novs','[]')}catch(e){}checaMud()}
+function draw(){const q=$('#q').value.toLowerCase(),cnt={T:D.length};D.forEach(o=>{const k=(ST[o.status]||[0,0,'A'])[2];cnt[k]=(cnt[k]||0)+1;if(o.grupo)cnt.P=(cnt.P||0)+1});
+ $('#chips').innerHTML=FIL.map(f=>`<button class="chip ${fil==f[0]?'on':''}" onclick="fil='${f[0]}';draw()">${f[1]} (${cnt[f[0]]||0})</button>`).join('');
+ let L=D.filter(o=>(fil=='T'||(fil=='P'?!!o.grupo:(ST[o.status]||[0,0,'A'])[2]==fil))&&(!q||String(o.numero).toLowerCase().includes(q))).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
+ const LT=L.length;if(window.PK!==fil+'|'+q){window.PK=fil+'|'+q;window.PL=30}L=L.slice(0,window.PL||30);
+ $('#tb').innerHTML=L.map(o=>{const t=ST[o.status]||['Em análise','#6b7a90'];return`<tr class="${NOVO[o.numero]?'nw':''}"><td><b>#${esc(o.numero)}</b>${NOVO[o.numero]?' <span class="dg" style="background:#fff0c2;color:#7a5a00">novo</span>':''}</td><td><span class="st ${ACL[o.status]||'a-wait'}" style="background:${t[1]}">${String(t[0]).replace(' ✔','')}</span>${o.grupo?' <span class="st" style="background:#5b3fb5">📣 No grupo</span>':''}</td></tr>`}).join('')+(LT>L.length?`<tr><td colspan="2" style="text-align:center"><button class="s" onclick="window.PL=(window.PL||30)+30;draw()">Mostrar mais (${LT-L.length} restantes)</button></td></tr>`:'')||'<tr><td colspan="2" class="vazio">Nenhum orçamento encontrado</td></tr>'}
+const nt=s=>{s=String(s).replace(/\D/g,'');return s.length==10||s.length==11?'55'+s:s},num=s=>s?parseFloat(String(s).replace(/\./g,'').replace(',','.')):0,okTel=t=>/^55\d{10,11}$/.test(t);
+async function pdfTxt(f){await pdfLib();const p=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=p.numPages;i++){const c=await(await p.getPage(i)).getTextContent();let y;c.items.forEach(s=>{const yy=s.transform[5];t+=(y!==undefined&&Math.abs(yy-y)>2?'\n':' ')+s.str;y=yy});t+='\n'}return t}
+function docDest(t){const i=t.search(/DESTINAT/i),z=i>=0?t.slice(i):t.slice(Math.max(0,t.search(/CLIENTE:/i))),m=z.match(/\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/)||z.match(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/)||z.match(/\b\d{14}\b/);return m?m[0]:''}
+function parse(t){t=t.replace(/[ \t]+/g,' ');const g=r=>((t.match(r)||[])[1]||'').trim(),tel=t.match(/\((\d{2})\)\s*(9\d{8})/),
+ v=g(/TOTAL COM IMPOSTOS:\s*R\$\s*([\d.]+,\d{2})/i)||g(/[^-]TOTAL:\s*R\$\s*([\d.]+,\d{2})/i);
+ return{cnpj:docDest(t),codigo:g(/CLIENTE:\s*(\d+)\s*-/i),numero:g(/DO DOCUMENTO:\s*(\d{4,})/i).replace(/^0+/,''),cliente:g(/CLIENTE:\s*\d+\s*-\s*(.+?)(?=\s+TEL:|\s+\(\d{2}\)\s*\d|\n|$)/i),telefone:tel?'55'+tel[1]+tel[2]:'',valor:num(v),vendedor:g(/VENDEDOR:\s*\d+\s*-\s*(.+?)(?=\s+TIPO DE|\n|$)/i)}}
+const vCPF=s=>{s=String(s).replace(/\D/g,'');if(s.length!=11||/^(\d)\1+$/.test(s))return false;for(let t=9;t<11;t++){let d=0;for(let c=0;c<t;c++)d+=s[c]*(t+1-c);d=(d*10)%11%10;if(d!=s[t])return false}return true},
+vCNPJ=s=>{s=String(s).replace(/\D/g,'');if(s.length!=14||/^(\d)\1+$/.test(s))return false;for(let t=12;t<14;t++){let d=0,p=t-7;for(let c=0;c<t;c++){d+=s[c]*p--;if(p<2)p=9}d=d%11<2?0:11-d%11;if(d!=s[t])return false}return true},
+mCPF=s=>{s=String(s).replace(/\D/g,'').slice(0,11);return s.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')},
+mCNPJ=s=>{s=String(s).replace(/\D/g,'').slice(0,14);return s.replace(/(\d{2})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2')};
+function docForm(i,p){const d=String(p.cnpj||'').replace(/\D/g,''),cj=d.length==14;return`<div class="dc"><b style="font-size:13px;color:var(--n)">📎 Documentação do cliente</b><div class="nota"><b class="t">📋 O que pedir ao cliente</b><ul><li><b>Notas fiscais recentes</b>, de valor alto: o ideal são 3, mas pode mandar <b>até 10</b> (ajudam a melhorar o crédito)</li><li><b>Foto do RG</b></li><li><b>Conta de energia ou comprovante de residência</b> do estabelecimento (para confirmar o endereço)</li><li><b>Fotos do estabelecimento</b>: uma por fora (fachada) e uma por dentro</li><li><b>Referências comerciais</b> (opcional): nome e telefone de 1 a 3 fornecedores que vendem a prazo para o cliente</li><li><b>Cartão CNPJ</b> (Comprovante de Inscrição e de Situação Cadastral da Receita): mostra o tempo de abertura, o número, o nome e a atividade da empresa</li></ul><div class="av">⚠ Tudo precisa estar legível. Nas notas fiscais, a chave de acesso (os 44 números) tem que aparecer inteira.</div></div>${p.so?`<label>Seu nome (representante)</label><input type="text" id="rn${i}" maxlength="80" placeholder="Nome do representante" value="${esc(localStorage.getItem('repNome')||'')}">`:''}<div class="rd"><label><input type="radio" name="ft${i}" value="CPF" ${cj?'':'checked'} onchange="ftSel(${i});olhaDoc(${i})"> Faturar só no CPF</label><label><input type="radio" name="ft${i}" value="CNPJ" ${cj?'checked':''} onchange="ftSel(${i})"> Faturar no CNPJ</label></div>
+<div id="dj${i}" style="display:${cj?'block':'none'}"><label>CNPJ da empresa</label><input type="text" id="cj${i}" inputmode="numeric" placeholder="00.000.000/0000-00" value="${cj?mCNPJ(d):''}" oninput="this.value=mCNPJ(this.value);olhaDoc(${i})"></div>
+<div><label id="lcp${i}">${cj?'CPF do responsável / sócio (opcional)':'CPF do cliente'}</label><input type="text" id="cp${i}" inputmode="numeric" placeholder="000.000.000-00" value="${d.length==11?mCPF(d):''}" oninput="this.value=mCPF(this.value);olhaDoc(${i})"></div>
+${[['x','📎 Documentos do cliente','Anexe tudo de uma vez, em qualquer ordem: notas fiscais (de 3 a 10), RG, comprovante de endereço, Cartão CNPJ e fotos. Quem analisa separa depois. Até 18 arquivos.']].map(([k,t,s])=>`<div class="sl"><div><b>${t}</b><div class="dt">${s}</div></div><input type="file" id="fl${i}_${k}" accept=".pdf,image/*" multiple hidden onchange="flNomes(${i},'${k}')"><button type="button" class="bt sm" onclick="document.getElementById('fl${i}_${k}').click()">Escolher</button><div class="fl" id="fn${i}_${k}" style="flex-basis:100%">Nenhum arquivo escolhido</div></div>`).join('')}${[0,1,2].map(j=>j==0?`<div class="sl" style="display:block"><b>🤝 Referências comerciais</b> <span class="dt">(opcional, mas ajuda muito: informe pelo menos 1 fornecedor que vende a prazo para o cliente)</span>`:'').join('')}${[0,1,2].map(j=>`<div style="display:flex;gap:6px;margin:4px 0"><input type="text" id="rfn${i}_${j}" maxlength="60" placeholder="Fornecedor ${j+1} (nome)" style="flex:2"><input type="text" id="rft${i}_${j}" inputmode="tel" maxlength="16" placeholder="Telefone com DDD" style="flex:1"></div>`).join('')}</div><div class="e" id="er${i}"></div><div id="ds${i}" style="font-size:13px;margin-top:4px"></div></div>`}
+function flNomes(i,k){const f=[...document.getElementById('fl'+i+'_'+k).files];document.getElementById('fn'+i+'_'+k).innerHTML=f.length?f.map(x=>'<span>'+esc(x.name)+'</span>').join(''):'Nenhum arquivo escolhido'}
+function ftSel(i){const c=document.querySelector(`input[name=ft${i}]:checked`).value=='CNPJ';document.getElementById('dj'+i).style.display=c?'block':'none';document.getElementById('lcp'+i).textContent=c?'CPF do responsável / sócio (opcional)':'CPF do cliente'}
+function nfLer(t,arq){t=String(t||'');const ch=(t.replace(/(\d)\s+(?=\d)/g,'$1').match(/\d{44}/)||[''])[0],num=s=>s?parseFloat(s.replace(/\./g,'').replace(',','.')):0;
+ let v=(t.match(/V(?:ALOR|\.)?\s*TOTAL\s+DA\s+NOTA[^\d]{0,40}([\d.]+,\d{2})/i)||t.match(/TOTAL\s+DA\s+NOTA[^\d]{0,40}([\d.]+,\d{2})/i)||[])[1];
+ const i=t.search(/DESTINAT/i),z=i>=0?t.slice(i):'',m=z.match(/\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/)||z.match(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/);
+ return ch.length==44||v?{valor:num(v),chave:ch,dest:m?m[0].replace(/\D/g,''):'',arq:arq}:null}
+const b64=f=>new Promise((ok,er)=>{const x=new FileReader();x.onload=()=>ok(String(x.result).split(',')[1]);x.onerror=()=>er(x.error);x.readAsDataURL(f)});
+/* fotos grandes do celular são reduzidas sozinhas (máx. 2200 px, JPEG): o representante não precisa se preocupar com o tamanho */
+/* arquivos grandes vão em lotes (cada pedido com no máximo ~9 MB), para não sobrecarregar o envio */
+function pbLotes(F){const L=[];let cur=[],t=0;for(const f of F){const z=(f.b64||'').length;if(cur.length&&(t+z>12000000||cur.length>=10)){L.push(cur);cur=[];t=0}cur.push(f);t+=z}if(cur.length||!L.length)L.push(cur);return L}
+async function imgComp(f){try{if(!/^image\/(jpeg|png|webp|bmp)$/i.test(f.type)||f.size<3*1024*1024)return f;const bm=await createImageBitmap(f),k=Math.min(1,3000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!bl||bl.size>=f.size)return f;return new File([bl],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){return f}}
+async function lerDoc(i,p){const g=id=>document.getElementById(id),fat=document.querySelector(`input[name=ft${i}]:checked`).value,cj=g('cj'+i)?g('cj'+i).value:'',cp=g('cp'+i).value,e=g('er'+i);e.textContent='';
+ if(fat=='CNPJ'){if(!vCNPJ(cj)){e.textContent='CNPJ inválido. Confira os números.';return null}if(cp.replace(/\D/g,'')&&!vCPF(cp)){e.textContent='CPF inválido. Confira os números.';return null}}
+ else if(!vCPF(cp)){e.textContent='CPF inválido. Confira os números.';return null}
+ const grp=[];{const a=[...g('fl'+i+'_x').files];if(a.length>18){e.textContent='Envie no máximo 18 arquivos por cliente.';return null}a.forEach(f=>grp.push(['x',f]))}let files=[],nfs=[];
+ for(const [cat,f0] of grp){const f=await imgComp(f0);if(f.size>20000000){e.textContent='"'+f.name+'" passa de 20 MB. Envie um arquivo menor.';return null}files.push({nome:f.name,cat,mime:f.type||'application/octet-stream',b64:await b64(f)});if(cat=='x'&&(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name))){try{const n=nfLer(await pdfTxt(f),f.name);if(n&&String(n.chave||'').replace(/\D/g,'').length==44&&nfs.length<10)nfs.push(n)}catch(x){}}}
+ const refs=[0,1,2].map(j=>({nome:(g('rfn'+i+'_'+j)||{value:''}).value.trim(),tel:((g('rft'+i+'_'+j)||{value:''}).value||'').replace(/\D/g,'')})).filter(r=>r.nome||r.tel);for(const r of refs){if(r.nome&&r.tel.length<8){e.textContent='Informe o telefone (com DDD) do fornecedor "'+r.nome+'".';return null}}
+ const rn=g('rn'+i),rep=rn?rn.value.trim():'';if(rn&&!rep){e.textContent='Informe o seu nome.';return null}if(rep)try{localStorage.setItem('repNome',rep)}catch(x){}
+ return{fat,cnpj:fat=='CNPJ'?cj.replace(/\D/g,''):'',cpf:cp.replace(/\D/g,''),files,rep,nfs,refs}}
+const DST={EM_ANALISE:['Em análise','#6b7a90'],APROVADO:['Aprovado ✔','#1a8a4a'],REPROVADO:['Reprovado','#c93030']};
+const mask=d=>{d=String(d).replace(/\D/g,'');return d.length==11?'***.'+d.slice(3,6)+'.'+d.slice(6,9)+'-**':d.length==14?'**.'+d.slice(2,5)+'.'+d.slice(5,8)+'/****-**':d};
+function pesq(x){const a=x.spc=='sim'?'<span class="dg no">SPC: com restrição</span>':x.spc=='nao'?'<span class="dg ok">SPC: sem restrição</span>':'<span class="dg" style="background:#eef1f6;color:#6b7a90">SPC: não pesquisado</span>',b=x.jud=='sim'?'<span class="dg no">Processos judiciais: sim</span>':x.jud=='nao'?'<span class="dg ok">Processos judiciais: não</span>':'<span class="dg" style="background:#eef1f6;color:#6b7a90">Processos judiciais: não pesquisado</span>';return'<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">'+a+b+'</div>'}
+function faltaH(x){const F=x.falta;let h='';if(F&&F.length&&x.status=='EM_ANALISE'){const lim=x.spc=='nao'&&x.jud=='nao';h+='<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:'+(x.spc=='sim'||x.jud=='sim'?'#fdecec':lim?'#e3f5e9':'#fff4e0')+';font-size:12px;font-weight:600;color:'+(x.spc=='sim'||x.jud=='sim'?'#a02020':lim?'#14703b':'#7a5a00')+'">'+(x.spc=='sim'||x.jud=='sim'?'Cliente com restrição. ':lim?'✔ Cliente sem restrição e sem processos. ':'')+'⏳ Falta documentação: '+esc(F.join(', '))+(lim?' — para definir o crédito.':'.')+'</div>'}
+ else if(F&&!F.length&&x.status=='EM_ANALISE')h+='<div class="dt" style="margin-top:4px">✔ Documentação completa: o financeiro está definindo o crédito.</div>';
+ if(x.id&&x.status=='EM_ANALISE'&&F&&F.length)h+='<div style="margin-top:6px"><button class="bt sm" onclick="soComp(\''+esc(x.id)+'\')">➕ Enviar o que falta</button></div>';return h}
+function dStat(x){let t=DST[x.status]||DST.EM_ANALISE,c=ACL[x.status]||'a-wait';if(x.status=='EM_ANALISE'){t=x.analisando?['Analisando','#2a6fdb']:['Aguardando analista','#6b7a90'];c=x.analisando?'a-an':'a-wait'}return`<span class="st ${c}" style="background:${t[1]}">${String(t[0]).replace(' ✔','')}</span>`}
+function avisoDoc(x){if(!x||!x.achou)return'';const t=DST[x.status]||DST.EM_ANALISE,dt=x.decididoEm?' em '+new Date(x.decididoEm).toLocaleDateString('pt-BR'):'';const ps=(x.spc?' SPC: <b>'+(x.spc=='sim'?'com restrição':'sem restrição')+'</b>.':'')+(x.jud?' Processos judiciais: <b>'+(x.jud=='sim'?'sim':'não')+'</b>.':'');if(x.status=='EM_ANALISE')return(x.analisando?'<span class="a-an" style="color:#2a6fdb;padding:3px 10px;border-radius:999px;background:#e8f0fd">Este cliente já foi enviado e o analista <b>'+esc(x.analisando)+'</b> está analisando agora</span>':'<span class="a-wait" style="color:#6b7a90">Este cliente já foi enviado e está <b>aguardando o analista</b></span>')+ps;
+ const ap=x.status=='APROVADO',cor=ap?['#e8f7ee','#14703b','a-ok']:['#fdeeee','#c93030','a-no'],dia=x.decididoEm?new Date(x.decididoEm).toLocaleDateString('pt-BR'):'';
+ /* quem consulta um CPF/CNPJ vê só: aprovado + dia, ou reprovado + dia + motivo. Sem nome de vendedora, limite ou outros dados */
+ return '<div class="'+cor[2]+'" style="display:flex;width:100%;padding:8px 12px;border-radius:10px;background:'+cor[0]+';color:'+cor[1]+';font-weight:700">Este cliente já foi '+(ap?'aprovado':'reprovado')+(dia?' no dia '+dia:'')+'.</div>'+(ap?'':'<div style="margin-top:4px">'+(x.justificativa?'<b>Motivo:</b> '+esc(x.justificativa)+'. ':'')+'Se a situação do cliente mudou, avise o financeiro ao enviar.</div>')}
+let mdMe=false;
+async function meusDocs(){const w=$('#mdw');
+ try{const j=await api('pubDocAll',{rep:repAtual()});let L=j.lista||[];const me=(localStorage.getItem('repNome')||'').trim().toLowerCase();if(mdMe&&me)L=L.filter(x=>String(x.rep).toLowerCase().includes(me));w.style.display='block';
+  $('#mdb').innerHTML=L.slice(0,20).map(x=>{const ap=x.status=='APROVADO';return`<tr><td><b>${esc(x.rep)}</b></td><td>${x.enviadoEm?new Date(x.enviadoEm).toLocaleDateString('pt-BR'):'—'}</td><td>${dStat(x)}</td><td>${x.status=='EM_ANALISE'?'<span style="color:var(--mt)">'+(x.analisando?'<b>'+esc(x.analisando)+'</b> está analisando agora':(x.spc||x.jud)?'crédito ainda não definido':'aguardando o analista')+'</span>':(ap?'<b>Aprovado</b>'+(x.limite?' · limite '+brl(x.limite):'')+(x.primeira?' · 1ª compra '+brl(x.primeira):''):'<b>Reprovado</b>')+(ap&&x.autorizadoPor?'<div class="ob" style="color:#4b2f9a"><b>Reprovado pelo analista de crédito, mas autorizado por '+esc(x.autorizadoPor)+', que assume a responsabilidade.</b></div>':'')+(x.justificativa?'<div class="ob" style="color:var(--mt)">Parecer: '+esc(x.justificativa)+'</div>':'')}${pesq(x)}${faltaH(x)}</td></tr>`}).join('')||'<tr><td colspan="4" class="vazio">'+(mdMe?'Nenhum envio seu encontrado (confira se o nome no campo do representante é o mesmo).':'Nenhuma documentação enviada ainda')+'</td></tr>'}catch(e){w.style.display='block';$('#mdb').innerHTML='<tr><td colspan="4" class="vazio" style="color:#c93030">Não consegui carregar a lista de documentação: '+esc(e.message||e)+'. Se a mensagem falar em ação desconhecida, o Apps Script precisa ser atualizado para a versão mais nova.</td></tr>'}}
+function guardaComp(id,d){if(!id)return;try{const M=JSON.parse(localStorage.getItem('meusDocs2')||'{}');M[id]=d;localStorage.setItem('meusDocs2',JSON.stringify(M))}catch(e){}}
+function soComp(id){let d=null;try{d=(JSON.parse(localStorage.getItem('meusDocs2')||'{}'))[id]}catch(e){}soDoc('');if(d){PEND[0].cnpj=d.fat=='CNPJ'?d.cnpj:d.cpf;PEND[0].comp=1;soDocRedraw();const rd=document.querySelector('input[name=ft0][value='+d.fat+']');if(rd){rd.checked=true;ftSel(0)}const c1=document.getElementById('cj0'),c2=document.getElementById('cp0');if(c1&&d.cnpj)c1.value=mCNPJ(d.cnpj);if(c2&&d.cpf)c2.value=mCPF(d.cpf);olhaDoc(0)}$('#stg').dataset.comp='1';const h=$('#stg h3');if(h)h.textContent='Enviar o que faltou da documentação';if(!d){$('#stgl').insertAdjacentHTML('afterbegin','<div class="ob">Informe o mesmo CPF/CNPJ que você enviou antes, e só mande os documentos que faltaram.</div>')}}
+function soDocRedraw(){$('#stgl').innerHTML=PEND.map((p,i)=>`<div class="it"><input type="hidden" id="ob${i}">${docForm(i,p)}</div>`).join('')}
+function guardaDoc(d){try{const L=JSON.parse(localStorage.getItem('meusDocs')||'[]').filter(x=>x.d!=d);L.unshift({d,t:Date.now()});localStorage.setItem('meusDocs',JSON.stringify(L.slice(0,60)))}catch(e){}}
+let DLK={};async function olhaDoc(i){const g=id=>document.getElementById(id),fat=document.querySelector(`input[name=ft${i}]:checked`).value,cj=(g('cj'+i)||{value:''}).value.replace(/\D/g,''),cp=g('cp'+i).value.replace(/\D/g,''),e=g('ds'+i);if(!e)return;const ok=fat=='CNPJ'?vCNPJ(cj):vCPF(cp);if(!ok){e.innerHTML='';return}const k=fat+cj+cp;if(DLK[i]==k)return;DLK[i]=k;try{const x=await api('pubDocStatus',{doc:fat=='CNPJ'?cj:cp,cnpj:cj,cpf:cp});e.innerHTML=avisoDoc(x)}catch(er){}}
+let PEND=[],PRUINS=[];
+const QK=['Cliente vai retirar','Entrega em São Luís','Contém brinde'];
+async function enviar(files){const res=$('#res');res.className='ok';res.textContent='Lendo PDFs…';PEND=[];PRUINS=[];
+ for(const f of files){try{const p=parse(await pdfTxt(f));if(!p.numero||!p.cliente||!p.valor)PRUINS.push(f.name);else{p.arquivo=f.name;p.obs='';PEND.push(p)}}catch(e){PRUINS.push(f.name)}}
+ res.className='';res.textContent='';
+ if(!PEND.length){res.className='bad';res.textContent=PRUINS.length?'Não consegui ler: '+PRUINS.join(', '):'Nada enviado.';return}
+ $('#stgl').innerHTML=PEND.map((p,i)=>`<div class="it"><span class="v">${p.so?'':brl(p.valor)}</span><b>#${esc(p.numero)}</b> · ${esc(p.cliente)}<div class="qk">${QK.map(q=>`<button class="s" onclick="addQ(${i},'${q}')">+ ${q}</button>`).join('')}</div><input type="text" id="ob${i}" maxlength="300" placeholder="Observação (opcional)">${docForm(i,p)}</div>`).join('')+(PRUINS.length?'<div class="ob">Não consegui ler: '+esc(PRUINS.join(', '))+'</div>':'');
+ $('#stg').style.display='block';$('#stg').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function addQ(i,q){const e=document.getElementById('ob'+i);e.value=e.value?(e.value.includes(q)?e.value:e.value+' | '+q):q}
+function cancelar(){$('#stgb').textContent='Enviar para análise';const h=$('#stg h3');if(h)h.textContent='Revise, informe o CPF/CNPJ e adicione observações';PEND=[];PRUINS=[];$('#stg').style.display='none';$('#res').className='';$('#res').textContent=''}
+async function confirmarEnvio(){const res=$('#res'),btn=$('#stgb');btn.disabled=true;PEND.forEach((p,i)=>p.obs=(document.getElementById('ob'+i).value||'').trim());
+ res.className='ok';res.textContent='Conferindo os documentos…';let m=[],bad=!!PRUINS.length;const DOC=[];
+ for(let i=0;i<PEND.length;i++){const d=await lerDoc(i,PEND[i]);if(!d){btn.disabled=false;res.className='bad';res.textContent='Corrija o CPF/CNPJ em #'+PEND[i].numero+' antes de enviar.';return}DOC[i]=d;PEND[i].cnpj=d.fat=='CNPJ'?d.cnpj:d.cpf;PEND[i].cpf=d.cpf;PEND[i].fat=d.fat}
+ const semArq=PEND.map((p,i)=>({p,i})).filter(z=>z.p.so&&!DOC[z.i].files.length&&!(DOC[z.i].refs||[]).length);if(semArq.length){btn.disabled=false;res.className='bad';res.textContent='Nenhum documento foi anexado. Anexe pelo menos um arquivo (RG, nota fiscal, fotos etc.) antes de enviar a documentação.';return}
+ res.textContent='Enviando…';
+ try{const novos=PEND.filter(p=>!p.so);if(novos.length){const r=await api('pubImportar',{itens:novos});if(r.novos)m.push('✔ '+r.novos+' orçamento(s) encaminhado(s) para análise.');if(r.dup&&r.dup.length){m.push('Já enviado(s) antes: '+r.dup.map(n=>'#'+n).join(', '));bad=true}}
+  let ok=0,sem=0;for(let i=0;i<PEND.length;i++){const p=PEND[i],d=DOC[i];if(!d.files.length&&!(d.refs||[]).length){sem++;continue}try{res.textContent='Enviando documentação '+(i+1)+' de '+PEND.length+'…';const parts=pbLotes(d.files);let x=null;for(let k=0;k<parts.length;k++){if(parts.length>1)res.textContent='Enviando documentação '+(i+1)+' de '+PEND.length+' (parte '+(k+1)+' de '+parts.length+')…';const base={numero:p.so?'':p.numero,rep:d.rep,fat:d.fat,cnpj:d.cnpj,cpf:d.cpf,files:parts[k]};const r=await api('pubDocs',k?{...base,parte:k+1}:{...base,nfs:d.nfs,refs:d.refs});if(!k)x=r}ok++;guardaDoc(d.fat=='CNPJ'?d.cnpj:d.cpf);guardaComp(x.id,{fat:d.fat,cnpj:d.cnpj,cpf:d.cpf});if(x.jaExistia&&x.achou&&x.status!='EM_ANALISE'){m.push('ℹ'+(p.numero?' #'+p.numero+':':'')+' '+avisoDoc(x).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim())}if(!x.arquivos&&!d.files.length)sem++;}catch(e){m.push('⚠ Documentação'+(p.numero?' de #'+p.numero:'')+' não foi salva: '+e.message+(/desconhecida/i.test(e.message)?' (o Apps Script precisa da versão v23)':''));bad=true}}
+  if(sem)m.push('ℹ '+sem+' orçamento(s) sem documentos anexados: só o orçamento foi enviado, nenhuma documentação foi registrada.');
+  if(ok)m.push('📎 CPF/CNPJ'+(PEND.some((p,i)=>DOC[i].files.length)?' e documentos':'')+' de '+ok+' cliente(s) enviado(s) ao financeiro.')}
+ catch(e){m.push('Erro: '+e.message);bad=true}
+ if(PRUINS.length)m.push('Não consegui ler: '+PRUINS.join(', '));
+ btn.disabled=false;res.className=bad&&!(m[0]||'').match(/^(✔|📎)/)?'bad':'ok';res.textContent=m.join('\n')||'Nada enviado.';
+ if(!(m[0]||'').startsWith('Erro')){PEND=[];$('#stg').style.display='none'}load()}
+function soDoc(n){PEND=[{numero:n||'',cliente:'',valor:0,so:1,obs:'',cnpj:''}];PRUINS=[];$('#stgl').innerHTML=PEND.map((p,i)=>`<div class="it"><input type="hidden" id="ob${i}">${docForm(i,p)}</div>`).join('');$('#stg').style.display='block';$('#stgb').textContent='Enviar documentação';$('#stg').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('#f').onchange=e=>{enviar([...e.target.files]);e.target.value=''};
+const dr=$('#drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');enviar([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))};
+function salvarUrl(){const v=$('#urlin').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)){$('#cerr').textContent='Link inválido. Ele deve terminar em /exec.';return}try{localStorage.setItem('urlScript',v)}catch(e){}URL_SCRIPT=v;iniciar()}
+let TM;
+function iniciar(){clearInterval(TM);if(/^COLE_AQUI/.test(URL_SCRIPT)){$('#cfg').style.display='block';$('#app').style.display='none';$('#login').style.display='none';return}$('#cfg').style.display='none';if(!SR){$('#login').style.display='block';$('#app').style.display='none';$('#sair').style.display='none';return}$('#login').style.display='none';$('#app').style.display='block';$('#sair').style.display='';load();api('pubVer').then(j=>{window.__ver=j.v}).catch(()=>{});TM=setInterval(()=>{if(document.hidden)return;checaVer()},60000)}
+window.__ver=null;window.__ult=0;
+async function checaVer(){try{const j=await api('pubVer');const mudou=j.v!==window.__ver;if(mudou||Date.now()-window.__ult>600000){window.__ver=j.v;await load()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SR&&Date.now()-window.__ult>60000)checaVer()});
+iniciar();
+</script></body></html>
