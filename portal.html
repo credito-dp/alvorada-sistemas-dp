@@ -59,11 +59,47 @@ tr.nw td{background:#fffbea}.dg{display:inline-block;font-size:11px;font-weight:
 .a-ok::before{content:'✔';flex:none;display:inline-block;animation:anPop .45s cubic-bezier(.3,1.6,.5,1) both}
 .a-no::before{content:'✖';flex:none;display:inline-block;animation:anSh .5s .1s both}
 @media (prefers-reduced-motion:reduce){.a-an,.a-an::before,.a-wait::before,.a-ok::before,.a-no::before{animation:none!important}}
+
+.gtabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.gtabs button{background:#fff;color:var(--n);border:1px solid var(--bd);border-radius:999px;padding:9px 18px;box-shadow:0 1px 4px rgba(15,42,77,.06)}
+.gtabs button.on{background:linear-gradient(135deg,var(--n),#2f6fd0);color:#fff;border-color:transparent;box-shadow:0 5px 14px rgba(27,64,121,.3)}
+#pgg{display:none}
+.gh{background:linear-gradient(135deg,var(--n),#2f6fd0);color:#fff;border-radius:18px;padding:22px 22px 20px;margin-bottom:14px}
+.gh h2{margin:0 0 4px;font-size:22px}.gh p{margin:0;opacity:.9;font-size:14px}
+.gix{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.gix a{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--n);text-decoration:none}
+.gc{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px;scroll-margin-top:12px}
+.gc h3{margin:0 0 4px;color:var(--n);font-size:17px}.gc .lead{color:var(--mt);margin:0 0 12px;font-size:14px}
+.gst{display:flex;gap:12px;margin:14px 0 4px;align-items:flex-start}
+.gst .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--n2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.gst .tx{flex:1;min-width:0}.gst .tx b{color:var(--n);font-size:15px}.gst .tx p{margin:2px 0 8px;color:var(--tx)}
+.gmk{position:relative;border:1px dashed #9db3d6;border-radius:14px;padding:14px;background:#f8fafd;pointer-events:none;user-select:none;margin:6px 0 4px}
+.gmk::before{content:'EXEMPLO';position:absolute;top:-9px;right:12px;background:#fff;border:1px solid #9db3d6;color:#4a6590;font-size:10px;font-weight:700;letter-spacing:.08em;padding:1px 8px;border-radius:999px}
+.gok{background:#e9f7ee;border:1px solid #bfe3cc;color:#14703b;border-radius:10px;padding:9px 12px;font-weight:600;font-size:13px}
+.gtp{background:#fff7e3;border:1px solid #f1dca0;color:#7a5a00;border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0}
+.gwn{background:#fdecec;border:1px solid #f1bcbc;color:#a02020;border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.gbx{border:1px solid var(--bd);border-radius:12px;padding:12px;background:#fafbfd}.gbx b{color:var(--n)}
+.gsr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #edf0f5}.gsr:last-child{border:0}.gsr .st{flex:none;min-width:128px;text-align:center}
+.gfq details{border:1px solid var(--bd);border-radius:12px;padding:11px 14px;margin:8px 0;background:#fff}.gfq summary{cursor:pointer;font-weight:700;color:var(--n)}.gfq details[open]{background:#f8fafd}.gfq details p{margin:8px 0 2px}
+.gcl{list-style:none;padding:0;margin:6px 0}.gcl li{padding:6px 0 6px 30px;position:relative;border-bottom:1px solid #f0f3f8}.gcl li:last-child{border:0}.gcl li::before{content:'✔';position:absolute;left:4px;top:6px;color:var(--ok);font-weight:700}
+@media(max-width:600px){.gh h2{font-size:19px}.gc{padding:14px}.gsr{flex-direction:column;gap:4px}}
+
+.gsub{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}.gsub button{background:#e8edf5;color:var(--n);border-radius:10px}.gsub button.on{background:var(--n);color:#fff}
+.sbn{background:linear-gradient(135deg,#7a3fd0,#2f6fd0);color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sbn b{font-size:16px}.sbn span{font-size:13px;opacity:.92;display:block}.sbn button{background:rgba(255,255,255,.22)}
+.smis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:8px 0 12px}
+.mi{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:#fff;font-size:13px}.mi b{display:block;color:var(--n)}.mi.ok{background:#e9f7ee;border-color:#bfe3cc}.mi.ok b::before{content:'✔ ';color:var(--ok)}
+.mbar{height:8px;background:#e2e7ef;border-radius:99px;overflow:hidden;margin:6px 0 12px}.mbar i{display:block;height:100%;background:linear-gradient(90deg,#2f6fd0,#14803c);transition:width .4s}
+.spdf{border:1px solid var(--bd);border-radius:12px;padding:11px 12px;background:#fff;cursor:pointer;display:flex;gap:10px;align-items:flex-start;text-align:left;color:var(--tx);font-weight:400;box-shadow:0 1px 4px rgba(15,42,77,.06)}
+.spdf:hover{border-color:var(--n2);filter:none;box-shadow:0 4px 14px rgba(27,64,121,.15)}.spdf .ic{font-size:26px}.spdf b{color:var(--n);display:block}.spdf small{color:var(--mt)}
+.sdc{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--bd);border-radius:10px;padding:7px 10px;margin:5px 0;background:#fff;font-size:13px}.sdc button{padding:5px 12px;font-size:12px}
 </style></head><body>
 <header><div><b>Portal do Representante</b><span>Alvorada Motos · Controle de faturamento</span></div><button class="s" id="sair" style="display:none" onclick="sair()">Sair</button></header>
 <div id="cfg" style="display:none;max-width:460px;margin:50px auto;background:#fff;border-radius:14px;padding:26px;box-shadow:0 2px 14px rgba(15,42,77,.12);text-align:center"><h2 style="margin:0 0 4px;color:var(--n)">Configuração inicial</h2><p style="color:var(--mt);margin:0 0 16px">Cole o link do Apps Script (termina em /exec)</p><input type="text" id="urlin" placeholder="https://script.google.com/macros/s/.../exec" onkeydown="if(event.key=='Enter')salvarUrl()"><button style="width:100%;margin-top:10px" onclick="salvarUrl()">Salvar e abrir</button><div id="cerr" style="color:var(--er);font-weight:600;margin-top:10px;min-height:20px"></div></div>
 <div id="login" style="display:none"><h2>Acesso dos representantes</h2><p>Digite a senha para continuar</p><input type="password" id="pw" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key=='Enter')entrar()"><button onclick="entrar()">Entrar</button><div id="err"></div></div>
 <main id="app" style="display:none">
+<div class="gtabs" id="gtabs"><button class="on" id="gtb1" onclick="gTab(1)">📤 Enviar e acompanhar</button><button id="gtb2" onclick="gTab(2)">📖 Como funciona (guia)</button></div>
+<div id="pgm">
 <div id="drop"><div class="ic">📤</div><div class="tt">Arraste aqui os PDFs dos orçamentos</div><div class="sb">ou escolha os arquivos no seu aparelho</div><button class="bt" onclick="document.getElementById('f').click()">📂 Escolher arquivos</button><input id="f" type="file" accept=".pdf" multiple hidden></div>
 <div class="stg" id="stg"><h3>Revise o orçamento e adicione observações</h3><div class="sub">Marque o que se aplica ao pedido. A observação aparece para o financeiro.</div><div id="stgl"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="s" onclick="cancelar()">Cancelar</button><button id="stgb" onclick="confirmarEnvio()">Enviar para análise</button></div></div>
 <div id="res"></div>
@@ -74,6 +110,77 @@ tr.nw td{background:#fffbea}.dg{display:inline-block;font-size:11px;font-weight:
 <div class="dt" style="margin:-2px 0 6px">Em análise = financeiro ainda vai analisar · Crédito aprovado = analisado e aprovado · Aguardando cliente = esperando o cliente responder · Autorizado / Não autorizado = resposta do cliente · Reprovado = crédito reprovado · No grupo = já colocado no grupo</div>
 <div class="bar"><input type="text" id="q" placeholder="Buscar nº do orçamento" oninput="draw()"><button class="s" onclick="load()">↻</button></div>
 <table><thead><tr><th>Nº do orçamento</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+<div id="pgg">
+<div class="gsub"><button class="on" id="gsb1" onclick="gSub(1)">📖 Ler o guia</button><button id="gsb2" onclick="gSub(2)">🎓 Treinamento rápido</button></div>
+<div id="gread">
+
+<div class="gh"><h2>📖 Como funciona o portal</h2><p>Leia uma vez, leva uns 3 minutos. Depois é só arrastar o PDF.</p></div>
+<div class="gix"><a href="#g1">1. Para que serve</a><a href="#g2">2. Enviar um orçamento</a><a href="#g3">3. Forma de pagamento e prazo</a><a href="#g4">4. Cliente novo: documentação</a><a href="#g5">5. Acompanhar</a><a href="#g6">6. Dúvidas</a></div>
+
+<div class="gc" id="g1"><h3>1. Para que serve o portal</h3><p class="lead">É o caminho oficial para mandar seus orçamentos ao setor de crédito e saber a resposta, sem precisar ficar perguntando.</p>
+<div class="g2"><div class="gbx"><b>📤 Enviar orçamento</b><br>Você solta o PDF do orçamento aqui e ele vai para análise.</div><div class="gbx"><b>📎 Enviar documentação</b><br>Para cliente novo: notas fiscais, RG, fotos da loja e outros documentos.</div><div class="gbx"><b>🔔 Acompanhar</b><br>Veja se o orçamento está em análise, autorizado ou não autorizado.</div></div>
+<div class="gtp">💡 <b>Não precisa digitar o orçamento.</b> O sistema lê o PDF sozinho: número, cliente, valor, forma de pagamento, vencimentos, frete e desconto.</div></div>
+
+<div class="gc" id="g2"><h3>2. Enviar um orçamento, passo a passo</h3><p class="lead">São 4 passos. Você pode mandar vários orçamentos de uma vez.</p>
+<div class="gst"><div class="n">1</div><div class="tx"><b>Coloque o PDF do orçamento</b><p>Arraste o arquivo para a caixa, ou toque em <b>Escolher arquivos</b> e selecione o PDF. No celular, ele abre a galeria e os arquivos do aparelho.</p>
+<div class="gmk"><div style="border:2px dashed #b9c6dd;border-radius:14px;padding:18px;text-align:center;background:#fff"><div style="font-size:24px">📤</div><b style="color:var(--n)">Arraste aqui os PDFs dos orçamentos</b><div style="color:var(--mt);font-size:13px;margin:2px 0 10px">ou escolha os arquivos no seu aparelho</div><span class="bt sm">📂 Escolher arquivos</span></div></div>
+<div class="gtp">Use o <b>PDF original</b> do sistema (Documento Auxiliar de Venda – Orçamento). Foto ou impressão digitalizada não funciona.</div></div></div>
+
+<div class="gst"><div class="n">2</div><div class="tx"><b>Confira o que o sistema leu</b><p>Aparece um quadro com os dados do orçamento. Olhe rápido se está certo: número, cliente, valor, forma de pagamento, vencimentos, frete e desconto.</p>
+<div class="gmk"><div class="it" style="margin:0"><span class="v">R$ 3.000,00</span><b>#12345</b> · CLIENTE EXEMPLO LTDA
+<div style="margin:8px 0;padding:9px 11px;border-radius:10px;background:#eef3fb;font-size:13px;line-height:1.6"><b>📋 O que o sistema leu do orçamento</b><br>💳 <b>BOLETO</b> · 3 parcelas<br>📅 20/01/2027 (R$ 1.000,00) · 19/02/2027 (R$ 1.000,00) · 21/03/2027 (R$ 1.000,00)<br>⏳ 1º vencimento em <b>41 dias</b> (29 dias úteis)<br>🚚 Sem frete · 🏷 Desconto de R$ 120,00</div></div></div></div></div>
+
+<div class="gst"><div class="n">3</div><div class="tx"><b>Marque o que se aplica (se for o caso)</b><p>Toque nos botões para avisar o financeiro. Cada toque escreve a frase na observação. Se quiser, escreva mais alguma coisa. <b>Nada disso é obrigatório.</b></p>
+<div class="gmk"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Cliente novo</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Entrega em São Luís</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Cliente vai retirar</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Contém brinde</span></div>
+<input type="text" value="Cliente novo | Entrega em São Luís" style="margin-top:8px" readonly></div></div></div>
+
+<div class="gst"><div class="n">4</div><div class="tx"><b>Clique em “Enviar para análise”</b><p>Pronto. Aparece a confirmação abaixo e o orçamento entra na sua lista, com a situação <b>Em análise</b>.</p>
+<div class="gmk"><div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px"><span class="s" style="padding:9px 14px;border-radius:8px;font-weight:600;background:#e8edf5">Cancelar</span><span style="padding:9px 14px;border-radius:8px;font-weight:600;background:var(--n);color:#fff">Enviar para análise</span></div><div class="gok">✔ 1 orçamento(s) encaminhado(s) para análise.</div></div>
+<div class="gtp">Se o mesmo orçamento já foi enviado antes, o portal avisa: <b>“Já enviado(s) antes”</b>. Não precisa mandar de novo.</div></div></div></div>
+
+<div class="gc" id="g3"><h3>3. Forma de pagamento e prazo</h3><p class="lead">O portal identifica sozinho como o cliente vai pagar, olhando o orçamento.</p>
+<div class="g2"><div class="gbx"><b>💵 À vista</b> (PIX, dinheiro)<br>Aparece “Pagamento à vista”. Não tem prazo para analisar.</div><div class="gbx"><b>💳 Cartão</b><br>Aparece a quantidade de parcelas e o valor de cada uma.</div><div class="gbx"><b>🧾 Boleto ou cheque</b><br>Aparecem as parcelas, os vencimentos e quantos dias faltam para o 1º vencimento.</div></div>
+<h4 style="color:var(--n);margin:16px 0 4px">Prazo acima de 60 dias</h4>
+<p style="margin:0 0 6px">O prazo normal é de até 60 dias. <b>Quem define prazo, valor e liberação é a gerência, o supervisor ou a diretoria. O vendedor não pode definir.</b> Quando o 1º vencimento passa de 60 dias, o portal avisa e mostra opções para você informar <b>quem autorizou</b>:</p>
+<div class="gmk"><div style="color:#c93030;font-weight:700;font-size:13px">⏳ 1º vencimento em 90 dias (64 dias úteis) ⚠ acima do máximo de 60 dias</div><div style="margin:8px 0 2px;font-size:13px;color:#8a5a00;font-weight:600">⚠ Prazo acima de 60 dias. Quem autorizou? <span style="font-weight:400">(opcional)</span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Autorizado pela gerente</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Autorizado pelo supervisor</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Autorizado pela diretoria</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Autorizado pelo gerente de vendas</span><span class="s" style="padding:7px 12px;border-radius:8px;font-weight:600;background:#e8edf5">+ Autorizado pelo financeiro</span></div></div>
+<div class="gwn">⚠ Só marque se a pessoa realmente autorizou. O financeiro pode conferir.</div></div>
+
+<div class="gc" id="g4"><h3>4. Cliente novo: documentação</h3><p class="lead">Quem nunca comprou precisa mandar documentos para o crédito analisar. <b>Cliente que já compra com a Alvorada não precisa enviar nada.</b></p>
+<div class="gbx"><b>📋 O que pedir ao cliente novo</b><ul class="gcl"><li><b>Notas fiscais recentes</b> de valor alto: o ideal são 3, e pode mandar até 10 (ajudam a melhorar o crédito)</li><li><b>Foto do RG</b></li><li><b>Conta de energia ou comprovante de residência</b> do estabelecimento</li><li><b>Fotos do estabelecimento</b>: uma por fora (fachada) e uma por dentro</li><li><b>Cartão CNPJ</b> (Comprovante de Inscrição e de Situação Cadastral da Receita)</li><li><b>Referências comerciais</b> (opcional): nome e telefone de 1 a 3 fornecedores que vendem a prazo para o cliente</li></ul></div>
+<div class="gwn">⚠ Tudo precisa estar <b>legível</b>. Nas notas fiscais, a chave de acesso (os 44 números) tem que aparecer inteira.</div>
+<h4 style="color:var(--n);margin:16px 0 4px">Dois jeitos de enviar</h4>
+<div class="g2"><div class="gbx"><b>A) Junto com o orçamento</b><br>Na tela de revisão, marque a caixinha abaixo. Aparecem os campos de CPF/CNPJ e de arquivos.<div class="gmk" style="margin-top:10px"><div style="display:flex;gap:8px;align-items:center;padding:10px;border:1px dashed #9db3d1;border-radius:10px;font-weight:600;color:var(--n);background:#fff"><input type="checkbox" checked> 📎 Vou enviar a documentação deste cliente também (CPF/CNPJ e arquivos)</div></div></div>
+<div class="gbx"><b>B) Antes do orçamento</b><br>Use o botão no fim da tela principal, quando ainda não existe orçamento. O crédito já analisa o cliente.<div class="gmk" style="margin-top:10px"><span class="bt sm">📎 Enviar documentação de um cliente (CPF/CNPJ)</span></div></div></div>
+<p style="margin:12px 0 4px"><b>Faturar no CPF ou no CNPJ?</b> Escolha uma das duas opções, informe o número e anexe tudo de uma vez, em qualquer ordem (até 18 arquivos). Quem analisa separa depois. Fotos grandes do celular são reduzidas sozinhas.</p>
+<div class="gtp">Depois do envio, a tabela <b>“Análise de clientes”</b> mostra se a documentação está <b>Em análise</b>, <b>Aprovada</b> ou <b>Reprovada</b>. Por segurança, o cliente não aparece com nome: você reconhece pelo nome da vendedora e pela data.</div></div>
+
+<div class="gc" id="g5"><h3>5. Acompanhar seus orçamentos</h3><p class="lead">Na parte de baixo da tela principal fica a lista. Use a busca pelo número, os filtros no topo da lista e o botão ↻ para atualizar.</p>
+<div class="gsr"><span class="st" style="background:#6b7a90">Em análise</span><div>O financeiro ainda vai analisar o orçamento.</div></div>
+<div class="gsr"><span class="st" style="background:#2a6fdb">Crédito aprovado</span><div>O crédito foi analisado e aprovado.</div></div>
+<div class="gsr"><span class="st" style="background:#d98a00">Aguardando cliente</span><div>Estão esperando o cliente responder.</div></div>
+<div class="gsr"><span class="st" style="background:#1a8a4a">Autorizado</span><div>O cliente respondeu e está tudo certo para faturar.</div></div>
+<div class="gsr"><span class="st" style="background:#c93030">Não autorizado</span><div>O cliente não autorizou.</div></div>
+<div class="gsr"><span class="st" style="background:#8a3b3b">Reprovado</span><div>O crédito foi reprovado.</div></div>
+<div class="gsr"><span class="st" style="background:#5b3fb5">📣 No grupo</span><div>O orçamento já foi colocado no grupo para faturar.</div></div>
+<div class="gmk" style="margin-top:12px"><div style="background:#fff8e6;border:1px solid #f1dca0;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px"><b>🔔 Novidades (1)</b><br><b>#12345</b> — situação: Em análise → <b>Autorizado</b> <span style="color:var(--mt)">(10/12/26 16:40)</span></div>
+<table><thead><tr><th>Nº do orçamento</th><th>Situação</th></tr></thead><tbody><tr><td><b>#12345</b> <span class="dg" style="background:#fff0c2;color:#7a5a00;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700">novo</span></td><td><span class="st" style="background:#1a8a4a">Autorizado</span></td></tr><tr><td><b>#12310</b></td><td><span class="st" style="background:#6b7a90">Em análise</span></td></tr></tbody></table></div>
+<div class="gtp">🔔 Quando a situação muda, aparece o quadro <b>Novidades</b> no topo. Clique em “Marcar como visto” para limpar. Orçamento autorizado que já foi para o grupo some da lista depois de 2 dias úteis. Não autorizado e reprovado continuam aparecendo.</div></div>
+
+<div class="gc gfq" id="g6"><h3>6. Dúvidas frequentes</h3>
+<details><summary>O sistema não leu meu PDF. E agora?</summary><p>Confira se é o PDF original gerado pelo sistema (não foto, não impressão digitalizada). Se mesmo assim não ler, fale com o Gabriel.</p></details>
+<details><summary>A forma de pagamento ou os vencimentos não apareceram. O orçamento vai?</summary><p>Vai. O portal avisa que não conseguiu ler essa parte e envia o orçamento mesmo assim. O financeiro confere no PDF.</p></details>
+<details><summary>Posso pedir mais prazo, mais limite ou liberação direto aqui?</summary><p>Não. Prazo, valor e liberação são decididos pela gerência, supervisor ou diretoria. Limite de crédito e aumento de limite são analisados pelo próprio setor de crédito; o representante não precisa pedir nem enviar nada.</p></details>
+<details><summary>Enviei o mesmo orçamento duas vezes. Dá problema?</summary><p>Não. O portal avisa “Já enviado(s) antes” e não cria outro.</p></details>
+<details><summary>O cliente já compra com a gente. Preciso mandar documentos?</summary><p>Não. Só cliente novo precisa de documentação. Se o cliente estourou o limite no CNPJ e vai faturar no CPF, aí mande a documentação do CPF.</p></details>
+<details><summary>Como sei que o financeiro viu o meu envio?</summary><p>A situação sai de “Em análise” e aparece no quadro <b>Novidades</b>. Use o botão ↻ para atualizar a lista.</p></details>
+<details><summary>Preciso de ajuda com a tecnologia (celular, arquivo, internet)</summary><p><b>PDF</b> é o arquivo do orçamento. <b>Arrastar</b> é segurar o arquivo e soltar na caixa (no celular, use o botão <b>Escolher arquivos</b>). <b>↻</b> atualiza a lista. Se algo não abrir, feche a página e entre de novo. Ainda com dificuldade? Chame o Gabriel.</p></details>
+<div class="gtp" style="margin-top:12px">📞 <b>Qualquer dúvida:</b> fale direto com o Gabriel. Não precisa esperar para perguntar.</div></div>
+
+<div class="gc" style="background:linear-gradient(135deg,#f3ecff,#eaf1fc);border-color:#d8c9f5"><h3>🎓 Quer ver funcionando, na prática?</h3><p class="lead" style="margin-bottom:10px">O <b>treinamento rápido</b> é uma cópia de teste do portal, com um orçamento de exemplo. Leva 1 minuto e <b>nada é enviado de verdade</b>.</p><button class="bt" onclick="gSub(2)">Abrir o treinamento</button></div>
+</div>
+<div id="gsim" style="display:none"></div>
+</div>
 </main>
 <script>
 let PDFJS_P=null;function pdfLib(){if(window.pdfjsLib)return Promise.resolve();return PDFJS_P=PDFJS_P||new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}ok()};s.onerror=()=>{PDFJS_P=null;er(new Error('Não consegui carregar o leitor de PDF. Confira a internet e tente de novo.'))};document.head.appendChild(s)})}
@@ -112,6 +219,63 @@ function checaMud(){let ant=null;try{ant=JSON.parse(localStorage.getItem('snap')
  let L=[];try{L=JSON.parse(localStorage.getItem('novs')||'[]')}catch(e){}NOVO={};L.forEach(x=>NOVO[x.n]=1);
  const nv=$('#nv');if(L.length){nv.style.display='block';nv.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>🔔 Novidades ('+L.length+')</b><button class="s x" onclick="limpaNov()">Marcar como visto</button></div>'+L.slice(0,8).map(x=>'<div><b>#'+esc(x.n)+'</b> — '+x.t+' <span style="color:var(--mt)">('+new Date(x.h).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')</span></div>').join('')}else nv.style.display='none';
  try{document.title=(L.length?'('+L.length+') ':'')+'Portal do Representante · Alvorada Motos'}catch(e){}}
+function gTab(k){const g=k==2;document.getElementById('pgm').style.display=g?'none':'block';document.getElementById('pgg').style.display=g?'block':'none';document.getElementById('gtb1').classList.toggle('on',!g);document.getElementById('gtb2').classList.toggle('on',g);try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}}
+
+/* ====== TREINAMENTO RÁPIDO: réplica do portal, nada é enviado ao servidor ====== */
+function gSub(k){const t=k==2;document.getElementById('gread').style.display=t?'none':'block';document.getElementById('gsim').style.display=t?'block':'none';document.getElementById('gsb1').classList.toggle('on',!t);document.getElementById('gsb2').classList.toggle('on',t);if(t&&!SM.ini)smReset();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}}
+const SM={ini:0,ped:[],sel:null,q:new Set(),docOn:false,arq:new Set(),msg:'',tm:[],nov:[],erro:'',fim:0};
+const smDt=n=>{const d=new Date();d.setDate(d.getDate()+n);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+function smCat(){const P=(f,n,de,d0,v)=>({data:smDt(d0),valor:v,forma:f,n,de});
+ return[
+ {k:'A',numero:'90001',cliente:'MOTO PEÇAS CENTRAL LTDA',valor:2400,frete:0,desconto:0,acrescimo:0,pag:[P('BOLETO',1,2,30,1200),P('BOLETO',2,2,60,1200)],rot:'Boleto normal',dica:'Confira se o número, o cliente, as parcelas e os vencimentos estão certos. Se quiser, toque em um botão (ex.: <b>+ Entrega em São Luís</b>). Depois clique em <b>Enviar para análise</b>.',fim:[[3000,'CREDITO_APROVADO'],[7000,'AGUARDANDO_CONFIRMACAO'],[11000,'AUTORIZADO'],[14000,'AUTORIZADO',1]]},
+ {k:'B',numero:'90002',cliente:'BIKE E MOTO DO ZÉ LTDA',valor:5800,frete:0,desconto:0,acrescimo:0,pag:[P('BOLETO',1,1,90,5800)],rot:'Prazo acima de 60 dias',dica:'O 1º vencimento passou de 60 dias, então o portal avisa. Marque <b>quem autorizou</b> (só se a pessoa realmente autorizou) e envie.',fim:[[3000,'CREDITO_APROVADO'],[7000,'AUTORIZADO']]},
+ {k:'C',numero:'90003',cliente:'AUTO CENTER SÃO LUÍS ME',valor:1800,frete:0,desconto:0,acrescimo:0,pag:[P('CARTAO DE CREDITO',1,3,30,600),P('CARTAO DE CREDITO',2,3,60,600),P('CARTAO DE CREDITO',3,3,90,600)],rot:'Cartão 3x',dica:'Pagamento no <b>cartão</b>: o quadro mostra as parcelas. Não tem análise de prazo. Confira e envie.',fim:[[3000,'AGUARDANDO_CONFIRMACAO'],[8000,'NAO_AUTORIZADO']]},
+ {k:'D',numero:'90004',cliente:'OFICINA DO MARCOS',valor:950,frete:40,desconto:30,acrescimo:0,pag:[P('PIX',1,1,0,950)],rot:'PIX à vista',dica:'Pagamento <b>à vista</b>. O quadro mostra frete e desconto. Confira e envie.',fim:[[3000,'CREDITO_APROVADO'],[7000,'AUTORIZADO']]},
+ {k:'E',numero:'90005',cliente:'MOTOS NOVA ESTRADA LTDA',valor:3300,frete:0,desconto:0,acrescimo:0,pag:[P('BOLETO',1,3,30,1100),P('BOLETO',2,3,60,1100),P('BOLETO',3,3,90,1100)],rot:'Cliente novo, com documentação',dica:'Cliente <b>novo</b> precisa de documentos. Toque em <b>+ Cliente novo</b>, marque <b>“Vou enviar a documentação”</b>, informe o CPF de exemplo e anexe os arquivos.',fim:[[3000,'CREDITO_APROVADO'],[7000,'AGUARDANDO_CONFIRMACAO'],[11000,'AUTORIZADO']]}]}
+function smReset(){SM.tm.forEach(clearTimeout);Object.assign(SM,{ini:1,ped:[],sel:null,q:new Set(),docOn:false,arq:new Set(),msg:'',tm:[],nov:[],erro:'',fim:0,cat:smCat()});smDraw()}
+function smCoach(){let n,t;
+ if(SM.sel&&SM.sel.solo){n=2;t='Informe o CPF ou CNPJ do cliente e anexe os documentos. Depois clique em <b>Enviar documentação</b>.'}
+ else if(SM.sel){n=2;t=SM.sel.dica}
+ else if(SM.ped.length&&SM.ped.some(x=>x.status=='AUTORIZADO')){n=4;t='<b>Pronto, é assim que funciona!</b> Quando o orçamento fica <b>Autorizado</b>, está liberado para faturar. Agora é só usar o portal de verdade (aba “📤 Enviar e acompanhar”).'}
+ else if(SM.ped.length){n=3;t='Orçamento enviado. Olhe a lista logo abaixo: a <b>situação muda sozinha</b> e o quadro <b>Novidades</b> avisa. (Aqui eu acelerei; no sistema de verdade a resposta vem no tempo do financeiro.)'}
+ else{n=1;t='Clique em <b>Escolher arquivo de exemplo</b>. No portal de verdade, aqui você arrasta ou escolhe o PDF do orçamento.'}
+ const nomes=['Escolher','Conferir e enviar','Acompanhar','Pronto'],k=n==2?1:n==1?0:n==3?2:3;
+ return`<div style="background:#fff8e6;border:1px solid #f1dca0;border-radius:14px;padding:12px 14px;margin:0 0 12px"><div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">${nomes.map((x,i)=>`<span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;${i<=k?'background:var(--n2);color:#fff':'background:#fff;color:var(--mt);border:1px solid var(--bd)'}">${i+1}. ${x}</span>`).join('')}</div><div style="font-size:14px">💡 ${t}</div></div>`}
+function smDraw(){const w=document.getElementById('gsim');if(!w)return;
+ w.innerHTML=`<div class="sbn"><div><b>🎓 TREINAMENTO RÁPIDO</b><span>Cópia de teste do portal. Funciona igual, mas <b>nada é enviado de verdade</b>. Pode clicar à vontade.</span></div><button onclick="smReset()">↺ Recomeçar</button></div>
+ <div id="smCo">${smCoach()}</div>
+ <div id="smStage">${SM.sel?smStage():smDrop()}</div>
+ <div id="smRes">${SM.msg}</div>
+ <div id="smNv">${smNv()}</div>
+ <div class="dt" style="margin:14px 0 6px">Em análise = financeiro ainda vai analisar · Crédito aprovado = analisado e aprovado · Aguardando cliente = esperando o cliente responder · Autorizado / Não autorizado = resposta do cliente · Reprovado = crédito reprovado · No grupo = já colocado no grupo</div>
+ <table><thead><tr><th>Nº do orçamento</th><th>Situação</th></tr></thead><tbody id="smList">${smList()}</tbody></table>`}
+function smDrop(){return`<div style="border:2px dashed #b9c6dd;border-radius:18px;padding:26px 20px;text-align:center;background:linear-gradient(180deg,#fff,#f4f7fc);color:var(--mt)"><div style="width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,var(--n),#2f6fd0);display:flex;align-items:center;justify-content:center;font-size:26px">📤</div><div style="font-size:16px;font-weight:700;color:var(--n)">Arraste aqui os PDFs dos orçamentos</div><div style="font-size:13px;margin:2px 0 14px">ou escolha os arquivos no seu aparelho</div><button class="bt" onclick="smAbre('A')">📂 Escolher arquivo de exemplo</button><div style="font-size:12px;margin-top:12px">Outros exemplos: ${SM.cat.filter(c=>c.k!='A').map(c=>`<a href="javascript:void(0)" style="color:var(--n2);font-weight:600;margin:0 6px" onclick="smAbre('${c.k}')">${esc(c.rot)}</a>`).join('·')}</div></div><div style="margin-top:10px"><button class="bt sm" onclick="smSolo()">📎 Enviar documentação de um cliente (CPF/CNPJ)</button></div>`}
+function smAbre(k){SM.sel=SM.cat.find(x=>x.k==k);SM.q=new Set();SM.docOn=false;SM.arq=new Set();SM.msg='';SM.erro='';smDraw();document.getElementById('smCo').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function smSolo(){SM.sel={k:'S',solo:1};SM.docOn=true;SM.arq=new Set();SM.msg='';SM.erro='';smDraw()}
+function smVolta(){SM.sel=null;SM.erro='';smDraw()}
+function smQ(q){const e=document.getElementById('smOb');if(!e)return;e.value=e.value?(e.value.includes(q)?e.value:e.value+' | '+q):q;SM.q.add(q)}
+const SMARQ=['Nota fiscal 1','Nota fiscal 2','Nota fiscal 3','Foto do RG','Conta de energia (endereço)','Foto da fachada','Foto de dentro da loja','Cartão CNPJ'];
+function smDocF(){return`<div class="dc" style="margin-top:8px;border:1px solid var(--bd);border-radius:12px;padding:12px;background:#fff"><b style="color:var(--n)">📎 Documentação do cliente</b><div class="rd" style="margin:8px 0"><label><input type="radio" name="smFt" value="CPF" checked onchange="document.getElementById('smCp').placeholder='000.000.000-00'"> Faturar só no CPF</label> <label><input type="radio" name="smFt" value="CNPJ" onchange="document.getElementById('smCp').placeholder='00.000.000/0000-00'"> Faturar no CNPJ</label></div><input type="text" id="smCp" inputmode="numeric" placeholder="000.000.000-00" oninput="smMask(this)"><div class="dt" style="margin:4px 0 8px">Para treinar, use: CPF <b>529.982.247-25</b> ou CNPJ <b>11.222.333/0001-81</b> (números de exemplo).</div><b style="font-size:13px">Anexe os arquivos (toque em “Anexar”)</b>${SMARQ.map((a,i)=>`<div class="sdc"><span>${SM.arq.has(i)?'✔ ':'📄 '}${a}</span><button class="${SM.arq.has(i)?'s':''}" onclick="smArq(${i})">${SM.arq.has(i)?'Remover':'Anexar'}</button></div>`).join('')}<div class="e" style="color:var(--er);font-weight:600;margin-top:6px">${SM.erro||''}</div></div>`}
+function smMask(e){const c=document.querySelector('input[name=smFt]:checked');e.value=c&&c.value=='CNPJ'?mCNPJ(e.value):mCPF(e.value)}
+function smArq(i){SM.arq.has(i)?SM.arq.delete(i):SM.arq.add(i);SM.erro='';smKeep()}
+function smKeep(){const g=id=>(document.getElementById(id)||{}).value||'',ob=g('smOb'),cp=g('smCp'),ft=(document.querySelector('input[name=smFt]:checked')||{}).value;smDraw();const o=document.getElementById('smOb');if(o)o.value=ob;const c=document.getElementById('smCp');if(c){c.value=cp;if(ft){const r=document.querySelector('input[name=smFt][value='+ft+']');if(r){r.checked=true;c.placeholder=ft=='CNPJ'?'00.000.000/0000-00':'000.000.000-00'}}}}
+function smStage(){const c=SM.sel;if(c.solo)return`<div class="stg" style="display:block"><h3>Enviar documentação do cliente</h3><div class="sub">Informe o CPF/CNPJ e anexe os documentos. Esta tela não envia orçamento.</div>${smDocF()}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="s" onclick="smVolta()">Cancelar</button><button onclick="smEnvia()">Enviar documentação</button></div></div>`;
+ const aut=pgAcima(c)>60;
+ return`<div class="stg" style="display:block"><h3>Revise o orçamento e adicione observações</h3><div class="sub">Marque o que se aplica ao pedido. A observação aparece para o financeiro.</div><div class="it"><span class="v">${RS(c.valor)}</span><b>#${c.numero}</b> · ${esc(c.cliente)}${pgResumo(c)}${aut?`<div style="margin:8px 0 2px;font-size:13px;color:#8a5a00;font-weight:600">⚠ Prazo acima de 60 dias. Quem autorizou? <span style="font-weight:400">(opcional)</span></div><div class="qk qa">${QA.map(q=>`<button class="s" onclick="smQ('${q}')">+ ${q}</button>`).join('')}</div>`:''}<div class="qk">${QK.map(q=>`<button class="s" onclick="smQ('${q}')">+ ${q}</button>`).join('')}</div><input type="text" id="smOb" maxlength="300" placeholder="Observação (opcional)"><label style="display:flex;gap:8px;align-items:center;margin-top:10px;padding:10px;border:1px dashed #9db3d1;border-radius:10px;font-weight:600;color:var(--n);cursor:pointer"><input type="checkbox" id="smDtk" ${SM.docOn?'checked':''} onchange="SM.docOn=this.checked;smKeep()"> 📎 Vou enviar a documentação deste cliente também (CPF/CNPJ e arquivos)</label>${SM.docOn?smDocF():''}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="s" onclick="smVolta()">Cancelar</button><button onclick="smEnvia()">Enviar para análise</button></div></div>`}
+function smEnvia(){const c=SM.sel;SM.erro='';
+ if(c.solo||SM.docOn){const ft=(document.querySelector('input[name=smFt]:checked')||{}).value||'CPF',v=(document.getElementById('smCp')||{}).value||'',d=v.replace(/\D/g,'');
+  if(ft=='CNPJ'?!vCNPJ(d):!vCPF(d)){SM.erro=(ft=='CNPJ'?'CNPJ':'CPF')+' inválido. Confira os números.';return smKeep()}
+  if(!SM.arq.size){SM.erro='Nenhum documento foi anexado. Anexe pelo menos um arquivo (RG, nota fiscal, fotos etc.) antes de enviar.';return smKeep()}}
+ if(c.solo){SM.msg='<div class="gok" style="margin:10px 0;white-space:pre-line">📎 CPF/CNPJ e documentos de 1 cliente(s) enviado(s) ao financeiro. (treinamento: nada foi enviado)</div>';SM.sel=null;SM.docOn=false;return smDraw()}
+ const docs=SM.docOn;
+ const x=SM.ped.find(y=>y.k==c.k);if(x){x.status='EM_ANALISE';x.grupo=0}else SM.ped.unshift({k:c.k,numero:c.numero,status:'EM_ANALISE',grupo:0});
+ SM.msg='<div class="gok" style="margin:10px 0;white-space:pre-line">✔ 1 orçamento(s) encaminhado(s) para análise.'+(docs?'\n📎 CPF/CNPJ e documentos de 1 cliente(s) enviado(s) ao financeiro.':'')+' (treinamento: nada foi enviado)</div>';
+ SM.sel=null;SM.docOn=false;
+ (c.fim||[]).forEach(([ms,st,gr])=>{SM.tm.push(setTimeout(()=>{const y=SM.ped.find(z=>z.k==c.k);if(!y)return;const ant=y.status;y.status=st;if(gr)y.grupo=1;if(!gr&&ant!=st)SM.nov.unshift('<b>#'+c.numero+'</b> — situação: '+(ST[ant]||[ant])[0]+' → <b>'+(ST[st]||[st])[0]+'</b>');if(gr)SM.nov.unshift('<b>#'+c.numero+'</b> — 📣 colocado no grupo');smTick()},ms))});
+ smDraw()}
+function smTick(){const l=document.getElementById('smList');if(!l)return;l.innerHTML=smList();const n=document.getElementById('smNv');if(n)n.innerHTML=smNv();const m=document.getElementById('smCo');if(m)m.innerHTML=smCoach()}
+function smNv(){return SM.nov.length?`<div class="nv" style="display:block;margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>🔔 Novidades (${SM.nov.length})</b><button class="s x" onclick="SM.nov=[];smDraw()">Marcar como visto</button></div>${SM.nov.slice(0,6).map(x=>'<div>'+x+'</div>').join('')}</div>`:''}
+function smList(){return SM.ped.length?SM.ped.map(o=>{const t=ST[o.status]||['Em análise','#6b7a90'];return`<tr><td><b>#${o.numero}</b></td><td><span class="st ${ACL[o.status]||'a-wait'}" style="background:${t[1]}">${String(t[0]).replace(' ✔','')}</span>${o.grupo?' <span class="st" style="background:#5b3fb5">📣 No grupo</span>':''}</td></tr>`}).join(''):'<tr><td colspan="2" style="text-align:center;color:var(--mt);padding:16px">Nenhum orçamento enviado ainda.</td></tr>'}
 function limpaNov(){try{localStorage.setItem('novs','[]')}catch(e){}checaMud()}
 function draw(){const q=$('#q').value.toLowerCase(),cnt={T:D.length};D.forEach(o=>{const k=(ST[o.status]||[0,0,'A'])[2];cnt[k]=(cnt[k]||0)+1;if(o.grupo)cnt.P=(cnt.P||0)+1});
  $('#chips').innerHTML=FIL.map(f=>`<button class="chip ${fil==f[0]?'on':''}" onclick="fil='${f[0]}';draw()">${f[1]} (${cnt[f[0]]||0})</button>`).join('');
