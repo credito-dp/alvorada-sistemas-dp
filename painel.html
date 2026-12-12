@@ -732,10 +732,11 @@ function obsGrupo(s){s=String(s||'');
  s=s.replace(/\[([^\]]*)\]/g,(all,inn)=>{if(!/💰|💳|📅|🚚|🏷/.test(inn))return all;
   return inn.split(' · ').map(x=>x.trim()).filter(x=>x&&!/^(💰|💳|📅|🚚|🏷)/.test(x)).join(' - ')});
  return s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim()}
+function ehUrg(t){t=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return /\burg/.test(t)&&!/\b(nao|sem|nada)\s+(e\s+|eh\s+|tem\s+|de\s+)?urg/.test(t)}
 function txtGrupo(o){const p=[];
  if(o.resposta=='RETIRA_E_PAGA')p.push('cliente vai retirar e pagar');else if(o.retirada=='sim')p.push('cliente vai fazer retirada');
  if(brd(o.brinde))p.push('colocar '+brd(o.brinde));
- const og=String(o.obs||'').split(' | ').filter(x=>!/^(SEM CONTATO COM O CLIENTE|AUTORIZADO MANUALMENTE|REPROVADO:)/i.test(x.trim())).join(' | ').trim();const og2=obsGrupo(og);if(og2)p.push(og2);
+ const og=String(o.obs||'').split(' | ').filter(x=>!/^(SEM CONTATO COM O CLIENTE|AUTORIZADO MANUALMENTE|REPROVADO:)/i.test(x.trim())).join(' | ').trim();if(ehUrg(obsGrupo(og)))p.push('urgente');
  return [o.numero+' ok para faturar'].concat(p).map(x=>String(x).replace(/[\s.]+$/,'')+'.').join(' ').toLocaleUpperCase('pt-BR')}
 const pend=()=>sel.size?D.filter(o=>sel.has(o.id)):D.filter(o=>o.status=='AUTORIZADO'&&o.tratado!='sim'&&o.faturado!='sim');
 const copyP=t=>new Promise(r=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(r,()=>cpOld(t,r));else cpOld(t,r)});
