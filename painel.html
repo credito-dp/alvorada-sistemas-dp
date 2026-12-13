@@ -532,7 +532,7 @@ const inCol=(o,c)=>c.s.includes(o.status)&&(c.k=='M'?!o.analista:c.k=='N'?!!o.an
 const grp=L=>{const g={};L.forEach(o=>(g[o.analista]=g[o.analista]||[]).push(o));return Object.keys(g).sort().map(n=>`<div class="an2">👤 ${esc(n)} <small>(${g[n].length})</small></div>`+g[n].map(o=>card(o,'N')).join('')).join('')};;
 let cfg=JSON.parse(localStorage.getItem('cfg')||'{}'),D=[],CT=[],CF=[],CFL=[],LG=[],WH=[],loaded=false,F1='',F2='',tab='an',sel=new Set(),q='',dragging=false;
 const $=s=>document.querySelector(s),brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const API_LEIT=/^(list|log|docList|docFiles|crFileGet|crLoad|crAvGet|crSpcList|crSpcGet|crParcIdx|crParcGet|crVozGet|crChavesGet|crBackupStatus|crBackupGet|arqList|arqPrev|crDriveBusca|crFolder|crUsoGet)$/,
+const API_LEIT=/^(list|log|docList|docFiles|crFileGet|crLoad|crAvGet|crSpcList|crSpcGet|crParcIdx|crParcGet|crVozGet|crChavesGet|crBackupStatus|crBackupGet|arqList|arqPrev|crDriveBusca|crFolder|crUsoGet|crSaude|crBkPrev|crTxtGet|crLixLista)$/,
  API_CRIT=/^(credito|enviar|status|reenviar|autorizarManual|tratar|excluir|atualizarOrc|arquivar|excluirContato|salvarContato|editar)$/,
  API_BG=/^(crFileGet|docFiles|docList|crAvGet|crAvSet|crSpcList|crSpcGet|crParcIdx|crParcGet|crBackupStatus|crBackupGet|crDriveBusca|arqList|arqPrev)$/,
  API_RAP=/^(list|log|docList|crLoad|crAvGet|crVozGet|crChavesGet|crBackupStatus|crUsoGet|arqList)$/,
@@ -734,10 +734,10 @@ function obsGrupo(s){s=String(s||'');
  return s.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s{2,}/g,' ').trim()}
 function ehUrg(t){t=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return /\burg/.test(t)&&!/\b(nao|sem|nada)\s+(e\s+|eh\s+|tem\s+|de\s+)?urg/.test(t)}
 function txtGrupo(o){const p=[];
- if(o.resposta=='RETIRA_E_PAGA')p.push('cliente vai retirar e pagar');else if(o.retirada=='sim')p.push('cliente vai fazer retirada');
- if(brd(o.brinde))p.push('colocar '+brd(o.brinde));
- const og=String(o.obs||'').split(' | ').filter(x=>!/^(SEM CONTATO COM O CLIENTE|AUTORIZADO MANUALMENTE|REPROVADO:)/i.test(x.trim())).join(' | ').trim();if(ehUrg(obsGrupo(og)))p.push('urgência no envio');
- return [o.numero+' ok para faturar'].concat(p).map(x=>String(x).replace(/[\s.]+$/,'')+'.').join(' ').toLocaleUpperCase('pt-BR')}
+ if(o.resposta=='RETIRA_E_PAGA')p.push((window.TXT&&window.TXT.gRetiraPaga)||'cliente vai retirar e pagar');else if(o.retirada=='sim')p.push((window.TXT&&window.TXT.gRetira)||'cliente vai fazer retirada');
+ if(brd(o.brinde))p.push(((window.TXT&&window.TXT.gBrinde)||'colocar {brinde}').replace(/\{brinde\}/g,brd(o.brinde)));
+ const og=String(o.obs||'').split(' | ').filter(x=>!/^(SEM CONTATO COM O CLIENTE|AUTORIZADO MANUALMENTE|REPROVADO:)/i.test(x.trim())).join(' | ').trim();if(ehUrg(obsGrupo(og)))p.push((window.TXT&&window.TXT.gUrg)||'urgência no envio');
+ return [((window.TXT&&window.TXT.gOk)||'{numero} ok para faturar').replace(/\{numero\}/g,o.numero)].concat(p).map(x=>String(x).replace(/[\s.]+$/,'')+'.').join(' ').toLocaleUpperCase('pt-BR')}
 const pend=()=>sel.size?D.filter(o=>sel.has(o.id)):D.filter(o=>o.status=='AUTORIZADO'&&o.tratado!='sim'&&o.faturado!='sim');
 const copyP=t=>new Promise(r=>{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(r,()=>cpOld(t,r));else cpOld(t,r)});
 async function copiar(){const L=pend();if(!L.length)return alert('Nenhum orçamento para copiar.');await copyP(L.map(txtGrupo).join('\n'));alert(L.length+' orçamento(s) copiado(s)')}
@@ -3323,10 +3323,11 @@ function bkTela(w,S,msg){const L=S.lista||[];w.querySelector('.mdb').innerHTML=`
 <div style="margin:10px 0;padding:8px 10px;border-radius:8px;background:${S.gatilho?'#e8f6ee':'#fdecec'}">${S.gatilho?'✅ Backup automático ligado (1 em 1 hora)':'⚠ Backup automático ainda NÃO ligado'+(S.erroGatilho?'. '+esc(S.erroGatilho):'. No Apps Script, publique a nova versão, autorize e rode bkInstalar uma vez.')}<br><small>Último backup gravado: <b>${bkQuando(S.ultimo)}</b> · última verificação: ${bkQuando(S.verificado)} · ${S.total||0} arquivo(s)</small></div>
 ${msg?`<div class="hint" style="margin:6px 0"><b>${esc(msg)}</b></div>`:''}
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="g" id="bkn">💾 Fazer backup agora</button><button class="s" id="bkx">Fechar</button></div>
-<div style="max-height:260px;overflow:auto;border:1px solid #d9e0ea;border-radius:8px">${L.length?L.map(x=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #eef2f8"><span style="flex:1;font-size:13px">${bkQuando(x.em)} <small style="color:#777">${x.kb} KB${/manual/.test(x.nome)?' · manual':''}</small></span><button class="btn" data-bd="${esc(x.id)}" style="padding:3px 9px">Baixar</button></div>`).join(''):'<div style="padding:12px" class="hint">Nenhum backup ainda.</div>'}</div>
-<div class="hint" style="margin-top:8px">Os das últimas 48 horas ficam todos; os mais antigos ficam 1 por dia. Para restaurar um backup, rode <b>bkRestaurar('ID')</b> no Apps Script (ele faz um backup de segurança antes).</div>`;
+<div style="max-height:260px;overflow:auto;border:1px solid #d9e0ea;border-radius:8px">${L.length?L.map(x=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #eef2f8"><span style="flex:1;font-size:13px">${bkQuando(x.em)} <small style="color:#777">${x.kb} KB${/manual/.test(x.nome)?' · manual':''}</small></span><button class="btn" data-bd="${esc(x.id)}" style="padding:3px 9px">Baixar</button><button class="btn" data-br="${esc(x.id)}" style="padding:3px 9px">Restaurar…</button></div>`).join(''):'<div style="padding:12px" class="hint">Nenhum backup ainda.</div>'}</div>
+<div class="hint" style="margin-top:8px">Os das últimas 48 horas ficam todos; os mais antigos ficam 1 por dia. Para voltar atrás, use <b>Restaurar…</b>: dá para trazer de volta só o que sumiu (seguro) ou restaurar tudo (faz um backup de segurança antes).</div>`;
  w.querySelector('#bkx').onclick=()=>w.remove();
  w.querySelector('#bkn').onclick=async e=>{e.target.disabled=true;e.target.textContent='Salvando…';try{const r=await api('crBackupAgora');bkTela(w,r,'✔ Backup feito agora.')}catch(x){bkTela(w,S,'Não foi possível: '+x.message)}};
+ w.querySelectorAll('[data-br]').forEach(b=>b.onclick=()=>bkRest(b.dataset.br));
  w.querySelectorAll('[data-bd]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api('crBackupGet',{id:b.dataset.bd}),u=URL.createObjectURL(new Blob([r.json],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=r.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(x){alert('Não foi possível baixar: '+x.message)}b.disabled=false})}
 async function bkModal(){const w=document.createElement('div');w.className='mdl';w.innerHTML='<div class="mdb"><h3>💾 Backup</h3><div class="hint">Carregando…</div></div>';document.body.appendChild(w);
  try{bkTela(w,await api('crBackupStatus'))}catch(e){w.querySelector('.mdb').innerHTML='<h3>💾 Backup</h3><div class="hint">Não foi possível falar com o Apps Script ('+esc(e.message)+'). Atualize o Apps Script para a versão nova (v33).</div><button class="s" onclick="this.closest(\'.mdl\').remove()">Fechar</button>'}}
@@ -3800,4 +3801,283 @@ document.addEventListener('keydown',function(e){
 },true);
 })();
 /*KB-END*/
-</script></body></html>
+</script><script>/*SX-START*/
+const SXT_TABS=['sg','ix','lx','tx','tr'],SXH=['#flt','#lem','#kb','#tbl','#pg','#tc','#tf','#tl','#crw','#clw','#rvw','#rpw','#niw','#atw','#upw','#dcw','#gdw','#drw','#psw','#rcw'];
+const SX={dirty:{},saude:null,ixPer:'7',ixGrp:'rep',lx:null,lxSel:new Set(),tx:null,txPad:null,tv:'ex'};
+TABS.sg=['🩺 Saúde',[]];TABS.ix=['📊 Indicadores',[]];TABS.lx=['🗑 Lixeira',[]];TABS.tx=['✏ Textos',[]];TABS.tr=['🎓 Treinamento',[]];
+TGR.push(['sis','🛠 Sistema',SXT_TABS]);
+const _tc=tabCnt;tabCnt=function(k){if(SXT_TABS.includes(k))return k=='lx'&&SX.lx?(SX.lx.orcs.length+SX.lx.docs.length)||null:null;return _tc(k)};
+const sxe=s=>esc(s),sxN=t=>String(t||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+const sxAge=ts=>{if(!ts)return'nunca';const s=Math.max(0,(Date.now()-ts)/1000);return s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' h':Math.round(s/86400)+' dias'};
+const sxMin=t=>{const m=Math.round(t*10)/10;return m<1?'menos de 1 min':(m>=60?Math.floor(m/60)+' h '+Math.round(m%60)+' min':String(m).replace('.',',')+' min')};
+const sxDt=v=>{const t=ms(v);return t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'};
+const sxUrg=o=>{const og=String(o.obs||'').split(' | ').filter(x=>!/^(SEM CONTATO COM O CLIENTE|AUTORIZADO MANUALMENTE|REPROVADO:)/i.test(x.trim())).join(' | ').trim();try{return ehUrg(obsGrupo(og))?1:0}catch(e){return 0}};
+const sxStyle=document.createElement('style');sxStyle.textContent=`
+#sxw{padding:4px 2px 30px}#sxw h3{margin:2px 0 4px;font-size:18px}#sxw h4{margin:16px 0 6px;font-size:14px}
+.sxc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.sxk{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.sxk b{display:block;font-size:22px;margin-top:2px}.sxk small{color:var(--mt)}
+.sxs{display:flex;gap:10px;align-items:flex-start;background:var(--cd);border:1px solid var(--bd);border-left:6px solid #999;border-radius:10px;padding:10px 12px;margin:8px 0}
+.sxs.ok{border-left-color:#14a05a}.sxs.warn{border-left-color:#e09100}.sxs.bad{border-left-color:#d92d20}
+.sxs .ic{font-size:20px;line-height:1}.sxs b{display:block}.sxs small{color:var(--mt)}
+.sxbn{padding:10px 14px;border-radius:10px;font-weight:600;margin:8px 0}.sxbn.ok{background:#e8f6ee;color:#0b5d2e}.sxbn.warn{background:#fff4dd;color:#7a4b00}.sxbn.bad{background:#fdecec;color:#8c1d18}
+.sxt2{width:100%;border-collapse:collapse;background:var(--cd);border:1px solid var(--bd);border-radius:10px;overflow:hidden;font-size:13px}.sxt2 th{background:var(--th);text-align:left;padding:7px 9px;font-size:12px;color:var(--mt)}.sxt2 td{padding:7px 9px;border-top:1px solid var(--ln)}.sxt2 td.n,.sxt2 th.n{text-align:right}
+.sxbar{display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 6px 0;background:var(--cd);border:1px solid var(--bd);border-radius:10px}.sxbar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;font-size:10px;color:var(--mt);text-align:center}.sxbar i{display:block;background:#c9d6ee;border-radius:4px 4px 0 0;position:relative}.sxbar i u{display:block;background:#1a9a52;border-radius:4px 4px 0 0;position:absolute;bottom:0;left:0;right:0;text-decoration:none}
+.sxb{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:9px;font-size:11px;font-weight:700;color:#fff;vertical-align:middle;white-space:nowrap}.sxb.ok{background:#1a9a52}.sxb.warn{background:#e09100}.sxb.bad{background:#d92d20}.sxb.u{background:#b42318}
+.sxrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.sxrow select,.sxrow input[type=text]{padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--tx)}
+.sxf{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}.sxf label{display:block;font-weight:600;margin:10px 0 3px;font-size:13px}.sxf input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--tx);box-sizing:border-box}.sxf .pv{margin-top:4px;padding:6px 9px;background:var(--th);border-radius:8px;font-size:13px;color:var(--mt)}
+`;document.head.appendChild(sxStyle);
+const sxDraw=()=>{const w=$('#sxw');if(w&&w.style.display!='none')sxBuild(w,true)};
+const _dw=draw;draw=function(){_dw.apply(this,arguments);try{let w=$('#sxw');if(!w){w=document.createElement('div');w.id='sxw';w.style.display='none';$('#crw').after(w)}
+ const on=SXT_TABS.includes(tab)&&!PV;w.style.display=on?'block':'none';
+ if(on){SXH.forEach(s=>{const e=$(s);if(e)e.style.display='none'});$('#q').parentElement.style.display='none';$('#acts').innerHTML='';if(w.dataset.k!==tab||SX.dirty[tab]){w.dataset.k=tab;SX.dirty[tab]=0;sxBuild(w)}}
+ else{w.dataset.k='';sxDecor()}}catch(e){console.error(e)}};
+function sxBuild(w,again){const k=tab;if(k=='sg')return sxSaude(w);if(k=='ix')return sxIx(w);if(k=='lx')return sxLx(w);if(k=='tx')return sxTx(w);if(k=='tr')return sxTr(w)}
+/* ---------- SAÚDE ---------- */
+async function sxSaudeRun(){if(SX.busy)return;SX.busy=1;const it=[],now=Date.now();let srv=null,ms0=0,errSrv='';
+ try{const t0=Date.now();try{srv=await api('crSaude');ms0=Date.now()-t0}catch(e){errSrv=e.message||'sem resposta'}
+  if(errSrv)it.push({s:'bad',i:'🖥',t:'Servidor (Apps Script)',d:'Não respondeu: '+errSrv+'. Se o Google estiver fora do ar, o sistema inteiro fica parado.'});
+  else it.push({s:ms0<3000?'ok':ms0<8000?'warn':'bad',i:'🖥',t:'Servidor (Apps Script)',d:'Respondeu em '+(ms0<1000?ms0+' ms':(ms0/1000).toFixed(1).replace('.',',')+' s')+(ms0>=3000?' — lento. Se persistir, veja o medidor de fluxo e as Execuções do Apps Script.':'.')});
+  const esp=D.filter(o=>o.status=='AGUARDANDO_CONFIRMACAO'&&o.enviadoEm&&now-ms(o.enviadoEm)>10*60000);
+  if(srv){const wh=srv.whUlt;
+   if(!wh)it.push({s:'warn',i:'💬',t:'WhatsApp (Meta) — respostas dos clientes',d:'Ainda sem registro de recebimento. Aparece depois de publicar o Apps Script v48 e de o primeiro cliente responder.'});
+   else{const m=(now-wh)/60000;it.push({s:esp.length&&m>60?'bad':'ok',i:'💬',t:'WhatsApp (Meta) — respostas dos clientes',d:'Último recebimento há '+sxAge(wh)+'.'+(esp.length&&m>60?' Há '+esp.length+' orçamento(s) esperando o cliente há mais de 10 min e a Meta não entrega nada há mais de 1 hora: confira o webhook na Meta.':'')})}
+   const bk=Math.max(srv.bkVerif||0,srv.bkUlt||0),ag=(now-bk)/3600000;
+   it.push({s:!srv.gat?'bad':ag>3?'bad':'ok',i:'💾',t:'Backup automático',d:!srv.gat?'Gatilho não está ligado.':(ag>3?'Última verificação há '+sxAge(bk)+' (esperado a cada 1 hora). Veja os Acionadores no Apps Script.':'Ligado. Última verificação há '+sxAge(bk)+'; último backup gravado há '+sxAge(srv.bkUlt)+'.')})}
+  let pg=null;try{pg=await grpCall('ping',{},2500)}catch(e){}
+  const quer=!!(typeof GRP!='undefined'&&GRP.on||typeof AR!='undefined'&&AR.on);
+  if(!pg||!pg.ok)it.push({s:quer?'bad':'warn',i:'🧩',t:'Extensão do WhatsApp (grupo e avisos)',d:'Não encontrada neste navegador.'+(quer?' O envio automático está LIGADO e não vai funcionar.':' Só é preciso se você usa o envio automático.')});
+  else it.push({s:pg.wa?'ok':(quer?'bad':'warn'),i:'🧩',t:'Extensão do WhatsApp (grupo e avisos)',d:'Conectada (versão '+sxe(pg.versao||'?')+'). '+(pg.wa?'WhatsApp Web aberto.':'WhatsApp Web NÃO está aberto neste navegador.')});
+  const pa=[];if(typeof GRP!='undefined'){pa.push('grupo: '+(GRP.on?'LIGADO':'desligado')+(GRP.pausa>now?' (pausado por falha, volta em '+Math.ceil((GRP.pausa-now)/1000)+' s)':''))}if(typeof AR!='undefined'){pa.push('avisos ao representante: '+(AR.on?'LIGADO':'desligado')+(AR.pausa>now?' (pausado por falha)':''))}
+  it.push({s:'ok',i:'📤',t:'Envio automático neste computador',d:pa.join(' · ')||'—'});
+  const aut=D.filter(o=>o.status=='AUTORIZADO'&&o.tratado!='sim'&&o.faturado!='sim'&&o.respostaEm&&now-ms(o.respostaEm)>15*60000),err=D.filter(o=>o.status=='ERRO_NO_ENVIO');
+  it.push({s:esp.length?'warn':'ok',i:'⏳',t:'Clientes demorando a responder',d:esp.length?esp.length+' orçamento(s) aguardando há mais de 10 min: '+esp.slice(0,6).map(o=>'#'+sxe(o.numero)).join(', ')+'.':'Nenhum passando de 10 min.'});
+  it.push({s:aut.length?'warn':'ok',i:'📋',t:'Autorizados ainda não enviados ao grupo',d:aut.length?aut.length+' autorizado(s) há mais de 15 min sem ir ao grupo: '+aut.slice(0,6).map(o=>'#'+sxe(o.numero)).join(', ')+'.':'Nenhum parado.'});
+  it.push({s:err.length?'bad':'ok',i:'⚠',t:'Erros no envio ao cliente',d:err.length?err.length+' orçamento(s) com ERRO NO ENVIO: '+err.slice(0,6).map(o=>'#'+sxe(o.numero)).join(', ')+'.':'Nenhum.'});
+  it.push({s:(Date.now()-(typeof LFULL!='undefined'?LFULL:0))<180000?'ok':'warn',i:'🔄',t:'Lista de orçamentos neste painel',d:D.length+' orçamento(s) carregados; última atualização completa há '+sxAge(typeof LFULL!='undefined'?LFULL:0)+'.'})
+ }finally{SX.busy=0}
+ SX.saude={t:Date.now(),it};const bad=it.some(x=>x.s=='bad'),warn=it.some(x=>x.s=='warn');SX.pior=bad?'bad':warn?'warn':'ok';sxDraw()}
+function sxSaude(w){const S=SX.saude;if(!S||Date.now()-S.t>15000)sxSaudeRun();
+ const pior=SX.pior||'ok',tx={ok:'✅ Tudo certo.',warn:'🟡 Atenção: há itens para olhar.',bad:'🔴 Há problema que pode parar o sistema.'}[pior];
+ w.innerHTML=`<h3>🩺 Saúde do sistema</h3><div class="hint">Confere sozinho o que costuma parar sem ninguém perceber. Atualiza a cada 20 segundos enquanto esta tela está aberta. Não mostra dado de cliente.</div>
+ ${S?`<div class="sxbn ${pior}">${tx}</div>`+S.it.map(x=>`<div class="sxs ${x.s}"><span class="ic">${x.i}</span><div><b>${x.t}</b><small>${x.d}</small></div></div>`).join('')+`<div class="hint">Verificado há ${sxAge(S.t)}.</div>`:'<div class="hint">Verificando…</div>'}
+ <div class="sxrow"><button class="s" onclick="SX.saude=null;sxSaudeRun()">🔄 Verificar agora</button></div>`}
+setInterval(()=>{if(tab=='sg'&&!document.hidden&&cfg.url)sxSaudeRun()},20000);
+/* ---------- INDICADORES ---------- */
+const sxIxRep=()=>{const p=SX.ixPer,d0=new Date();d0.setHours(0,0,0,0);const lim=p=='tudo'?0:p=='hoje'?d0.getTime():Date.now()-Number(p)*86400000;return D.filter(o=>ms(o.enviadoEm)&&ms(o.enviadoEm)>=lim)};
+function sxIxCalc(){const L=sxIxRep(),G={},T={n:0,aut:0,nao:0,esp:0,amb:0,val:0,tm:[],r3:0},gmap={};
+ if(SX.ixGrp=='ger'){(typeof AR!='undefined'?AR.rc||[]:[]).forEach(r=>{gmap[sxN(r.nome)]=r.gerente||''});}
+ const key=o=>SX.ixGrp=='ger'?(gmap[sxN(o.vendedor)]||'(sem gerente)'):(String(o.vendedor||'').trim()||'(sem vendedor)');
+ L.forEach(o=>{const k=key(o),g=G[k]=G[k]||{n:0,aut:0,nao:0,esp:0,amb:0,val:0,tm:[]};[g,T].forEach(x=>{x.n++;if(o.status=='AUTORIZADO'||o.faturado=='sim'){x.aut++;x.val+=Number(o.valor)||0}else if(o.status=='NAO_AUTORIZADO')x.nao++;else if(o.status=='AGUARDANDO_CONFIRMACAO')x.esp++;else if(o.status=='AGUARDANDO_ANALISE')x.amb++});
+  if(o.respostaEm){const m=(ms(o.respostaEm)-ms(o.enviadoEm))/60000;if(m>=0&&m<1440){g.tm.push(m);T.tm.push(m);if(m<=3)T.r3++}}});
+ return{L,G,T}}
+const sxAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,sxMed=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+function sxIx(w){if(SX.ixGrp=='ger'&&typeof AR!='undefined'&&!AR.rcOk&&!AR.ld&&typeof arRc=='function'){AR.ld=1;arRc().then(()=>{AR.ld=0;SX.dirty.ix=1;draw()})}
+ const{L,G,T}=sxIxCalc(),pc=(a,b)=>b?Math.round(a/b*100)+'%':'—',dias=SX.ixPer=='hoje'?1:SX.ixPer=='tudo'?14:Math.min(Number(SX.ixPer),14),B=[];
+ for(let i=dias-1;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const a=d.getTime(),b=a+86400000,x=L.filter(o=>ms(o.enviadoEm)>=a&&ms(o.enviadoEm)<b);B.push({l:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'),n:x.length,a:x.filter(o=>o.status=='AUTORIZADO'||o.faturado=='sim').length})}
+ const mx=Math.max(1,...B.map(x=>x.n)),R=Object.keys(G).map(k=>({k,...G[k]})).sort((a,b)=>b.n-a.n);SX.ixRows=R;
+ w.innerHTML=`<h3>📊 Indicadores</h3><div class="hint">Só orçamentos que foram enviados ao cliente pelo WhatsApp. Calculado aqui no painel, com os dados já carregados (não pesa no Google).</div>
+ <div class="sxrow"><label>Período <select onchange="SX.ixPer=this.value;SX.dirty.ix=1;draw()">${[['hoje','Hoje'],['7','Últimos 7 dias'],['30','Últimos 30 dias'],['tudo','Tudo que está no painel']].map(x=>`<option value="${x[0]}" ${SX.ixPer==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+ <label>Agrupar por <select onchange="SX.ixGrp=this.value;SX.dirty.ix=1;draw()"><option value="rep" ${SX.ixGrp=='rep'?'selected':''}>Representante</option><option value="ger" ${SX.ixGrp=='ger'?'selected':''}>Gerente</option></select></label>
+ <button class="s" onclick="sxIxCsv()">⬇ Excel (CSV)</button><button class="s" onclick="sxIxPdf()">⬇ PDF</button></div>
+ <div class="sxc"><div class="sxk"><small>Enviados ao cliente</small><b>${T.n}</b></div><div class="sxk"><small>Autorizados</small><b>${T.aut} <span style="font-size:14px;color:var(--mt)">(${pc(T.aut,T.n)})</span></b></div><div class="sxk"><small>Não autorizaram</small><b>${T.nao}</b></div><div class="sxk"><small>Sem resposta ainda</small><b>${T.esp}</b></div><div class="sxk"><small>Resposta em texto (decidir)</small><b>${T.amb}</b></div>
+ <div class="sxk"><small>Tempo médio de resposta</small><b style="font-size:18px">${T.tm.length?sxMin(sxAvg(T.tm)):'—'}</b></div><div class="sxk"><small>Tempo típico (mediana)</small><b style="font-size:18px">${T.tm.length?sxMin(sxMed(T.tm)):'—'}</b></div><div class="sxk"><small>Responderam em até 3 min</small><b>${pc(T.r3,T.tm.length)}</b></div><div class="sxk"><small>Valor autorizado</small><b style="font-size:18px">${brl(T.val)}</b></div></div>
+ <h4>Enviados por dia <small style="font-weight:400;color:var(--mt)">(azul = enviados · verde = autorizados)</small></h4><div class="sxbar">${B.map(x=>`<div title="${x.l}: ${x.n} enviados, ${x.a} autorizados"><i style="height:${Math.round(x.n/mx*88)}px"><u style="height:${x.n?Math.round(x.a/x.n*100):0}%"></u></i>${x.l.slice(0,2)}</div>`).join('')}</div>
+ <h4>Por ${SX.ixGrp=='ger'?'gerente':'representante'}</h4>${R.length?`<table class="sxt2"><thead><tr><th>${SX.ixGrp=='ger'?'Gerente':'Representante'}</th><th class="n">Enviados</th><th class="n">Autorizados</th><th class="n">Não autorizaram</th><th class="n">Sem resposta</th><th class="n">% autorizado</th><th class="n">Tempo médio</th></tr></thead><tbody>${R.map(r=>`<tr><td>${sxe(r.k)}</td><td class="n">${r.n}</td><td class="n">${r.aut}</td><td class="n">${r.nao}</td><td class="n">${r.esp+r.amb}</td><td class="n">${pc(r.aut,r.n)}</td><td class="n">${r.tm.length?sxMin(sxAvg(r.tm)):'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">Nenhum orçamento enviado neste período.</div>'}`}
+setInterval(()=>{if(tab=='ix'&&!document.hidden){SX.dirty.ix=1;draw()}},30000);
+function sxIxCsv(){const R=SX.ixRows||[],pc=(a,b)=>b?(a/b*100).toFixed(0)+'%':'',q=s=>'"'+String(s).replace(/"/g,'""')+'"',l=[['Nome','Enviados','Autorizados','Nao autorizaram','Sem resposta','% autorizado','Tempo medio (min)'].map(q).join(';')];R.forEach(r=>l.push([q(r.k),r.n,r.aut,r.nao,r.esp+r.amb,pc(r.aut,r.n),r.tm.length?sxAvg(r.tm).toFixed(1).replace('.',','):''].join(';')));
+ const u=URL.createObjectURL(new Blob(['﻿'+l.join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='indicadores-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function sxIxPdf(){const J=window.jspdf;if(!J||!J.jsPDF)return toast('A biblioteca de PDF ainda está carregando. Tente de novo em instantes.');const{T}=sxIxCalc(),R=SX.ixRows||[],d=new J.jsPDF(),W=d.internal.pageSize.getWidth(),MG=14,pc=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+ d.setFillColor(213,0,28);d.rect(0,0,W,22,'F');d.setFillColor(14,45,110);d.rect(0,22,W,2,'F');d.setTextColor(255);d.setFont(undefined,'bold');d.setFontSize(15);d.text('INDICADORES · AUTORIZAÇÃO DE FATURAMENTO',MG,12);d.setFont(undefined,'normal');d.setFontSize(9);d.text('Alvorada Motos · Setor de Peças',MG,18);
+ d.setTextColor(30);d.setFontSize(10);const per={hoje:'Hoje','7':'Últimos 7 dias','30':'Últimos 30 dias',tudo:'Tudo que está no painel'}[SX.ixPer];d.text('Período: '+per+' · emitido em '+new Date().toLocaleString('pt-BR'),MG,32);
+ const ln=['Enviados ao cliente: '+T.n,'Autorizados: '+T.aut+' ('+pc(T.aut,T.n)+')','Não autorizaram: '+T.nao,'Sem resposta ainda: '+(T.esp+T.amb),'Tempo médio de resposta: '+(T.tm.length?sxMin(sxAvg(T.tm)):'-')+' · mediana: '+(T.tm.length?sxMin(sxMed(T.tm)):'-'),'Responderam em até 3 min: '+pc(T.r3,T.tm.length),'Valor autorizado: '+brl(T.val)];ln.forEach((t,i)=>d.text(t,MG,40+i*6));
+ d.autoTable({startY:86,head:[[SX.ixGrp=='ger'?'Gerente':'Representante','Enviados','Autorizados','Não autoriz.','Sem resposta','% autoriz.','Tempo médio']],body:R.map(r=>[r.k,r.n,r.aut,r.nao,r.esp+r.amb,pc(r.aut,r.n),r.tm.length?sxMin(sxAvg(r.tm)):'-']),styles:{fontSize:9},headStyles:{fillColor:[14,45,110],textColor:255},margin:{left:MG,right:MG}});
+ d.save('indicadores-'+new Date().toISOString().slice(0,10)+'.pdf')}
+/* ---------- LIXEIRA ---------- */
+async function sxLxLoad(){if(SX.lxBusy)return;SX.lxBusy=1;try{SX.lx=await api('crLixLista');SX.lxErr=''}catch(e){SX.lxErr=e.message||'erro'}finally{SX.lxBusy=0}SX.dirty.lx=1;draw()}
+function sxLx(w){if(!SX.lx&&!SX.lxBusy)sxLxLoad();const X=SX.lx;
+ if(!X){w.innerHTML=`<h3>🗑 Lixeira</h3><div class="hint">${SX.lxErr?'Não foi possível carregar: '+sxe(SX.lxErr)+'. Publique o Apps Script v48.':'Carregando…'}</div><button class="s" onclick="SX.lx=null;sxLxLoad()">Tentar de novo</button>`;return}
+ w.innerHTML=`<h3>🗑 Lixeira</h3><div class="hint">Quando alguém exclui um orçamento (aqui ou no portal), uma cópia completa fica guardada aqui. Nada some de verdade. Exclusões feitas antes do Apps Script v48 não estão aqui; essas podem ser trazidas de volta pelo botão <b>Restaurar…</b> da tela de Backup.</div>
+ <div class="sxrow"><button class="g" onclick="sxLxRest()">↩ Restaurar selecionados</button><button class="s" onclick="SX.lx=null;sxLxLoad()">🔄 Atualizar</button><span id="sxlm" class="hint"></span></div>
+ <h4>Orçamentos excluídos (${X.orcs.length})</h4>${X.orcs.length?`<table class="sxt2"><thead><tr><th></th><th>Nº</th><th>Cliente</th><th>Representante</th><th class="n">Valor</th><th>Excluído por</th><th>Quando</th></tr></thead><tbody>${X.orcs.map(o=>`<tr><td><input type="checkbox" ${SX.lxSel.has('o:'+o.lin)?'checked':''} onchange="sxLxSel('o:${o.lin}',this.checked)"></td><td>${sxe(o.numero)}</td><td>${sxe(o.cliente)}</td><td>${sxe(o.vendedor)}</td><td class="n">${brl(o.valor)}</td><td>${sxe(o.quem||'—')} <small style="color:var(--mt)">(${o.origem=='portal'?'portal':'painel'})</small></td><td>${sxDt(o.em)}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">Nenhum orçamento na lixeira.</div>'}
+ <h4>Análises de documentos excluídas (${X.docs.length})</h4>${X.docs.length?`<table class="sxt2"><thead><tr><th></th><th>CPF/CNPJ</th><th>Representante(s)</th><th>Última atividade</th></tr></thead><tbody>${X.docs.map(o=>`<tr><td><input type="checkbox" ${SX.lxSel.has('d:'+o.id)?'checked':''} onchange="sxLxSel('d:${o.id}',this.checked)"></td><td>${sxe(typeof maskDoc=='function'?maskDoc(o.doc):o.doc)}</td><td>${sxe(o.reps)}</td><td>${sxDt(o.em)}</td></tr>`).join('')}</tbody></table>`:'<div class="hint">Nenhuma.</div>'}`}
+function sxLxSel(k,on){on?SX.lxSel.add(k):SX.lxSel.delete(k)}
+async function sxLxRest(){const s=[...SX.lxSel];if(!s.length)return alert('Marque ao menos um item.');if(!confirm('Restaurar '+s.length+' item(ns)? Os orçamentos voltam para a lista, com a mesma situação de antes.'))return;
+ try{const r=await api('crLixRestaurar',{lins:s.filter(x=>x[0]=='o').map(x=>+x.slice(2)),docs:s.filter(x=>x[0]=='d').map(x=>x.slice(2)),analista:ME||''});SX.lxSel.clear();toast('✔ Restaurados: '+(r.restaurados||0)+' orçamento(s)'+(r.docs?' e '+r.docs+' análise(s)':'')+(r.jaExistiam?' · '+r.jaExistiam+' já existia(m)':'')+'.');SX.lx=null;load();sxLxLoad()}catch(e){alert('Não foi possível restaurar: '+e.message)}}
+/* ---------- TEXTOS ---------- */
+const SXTX=[['gOk','Mensagem do grupo — frase principal','{numero} = número do orçamento'],['gRetira','Grupo — cliente vai retirar','frase fixa'],['gRetiraPaga','Grupo — cliente retira e paga','frase fixa'],['gBrinde','Grupo — brinde','{brinde} = o brinde'],['gUrg','Grupo — urgência','frase fixa'],['avDemora','Aviso — cliente ainda sem retorno','{numero}'],['avNao','Aviso — cliente não autorizou','{numero}'],['avGer','Aviso ao gerente — começo da frase','{rep} = nome do representante']];
+async function sxTxLoad(){try{const r=await api('crTxtGet');SX.tx=Object.assign({},r.txt);SX.txPad=r.padrao||r.txt;window.TXT=Object.assign({},r.txt);try{localStorage.setItem('txtCfg',JSON.stringify(window.TXT))}catch(e){}}catch(e){SX.txErr=e.message||'erro'}sxDraw()}
+function sxTxPrev(){const T=SX.tx||{},o={numero:'48213',retirada:'sim',brinde:'1 CAPACETE',obs:'URGÊNCIA',resposta:''},sv=window.TXT;window.TXT=T;let g='';try{g=txtGrupo(o)}catch(e){g='—'}window.TXT=sv;const f=(t,n)=>String(t).replace(/\{numero\}/g,'48213').replace(/\{rep\}/g,'Maria Silva');
+ return{g,d:f(T.avDemora),n:f(T.avNao),dg:f(T.avGer)+f(T.avDemora)}}
+function sxTx(w){if(!SX.tx&&!SX.txErr)sxTxLoad();if(!SX.tx){w.innerHTML=`<h3>✏ Textos</h3><div class="hint">${SX.txErr?'Não foi possível carregar: '+sxe(SX.txErr)+'. Publique o Apps Script v48.':'Carregando…'}</div>`;return}
+ const P=sxTxPrev();w.innerHTML=`<h3>✏ Textos das mensagens</h3><div class="hint">Muda as frases que o sistema envia ao <b>grupo</b> e aos <b>avisos de representante/gerente</b>. A mensagem que vai ao <b>cliente</b> (botões AUTORIZO / NÃO AUTORIZO) é o modelo aprovado pela Meta e não muda aqui. Escreva em letras normais: a mensagem do grupo sai em MAIÚSCULAS sozinha. Mantenha os trechos entre chaves, como <b>{numero}</b>.</div>
+ <div class="sxf">${SXTX.map(x=>`<label>${x[1]} <small style="font-weight:400;color:var(--mt)">· ${x[2]}</small></label><input type="text" maxlength="200" data-tx="${x[0]}" value="${esc(SX.tx[x[0]]).replace(/"/g,'&quot;')}" oninput="SX.tx[this.dataset.tx]=this.value;sxTxPv()">`).join('')}</div>
+ <h4>Como vai ficar</h4><div class="sxf" id="sxpv">${sxTxPvHtml(P)}</div>
+ <div class="sxrow"><button class="g" onclick="sxTxSave()">💾 Salvar textos</button><button class="s" onclick="sxTxReset()">↺ Voltar tudo ao texto original</button><span id="sxtm" class="hint"></span></div>`}
+const sxTxPvHtml=P=>`<div><small>Grupo (com retirada, brinde e urgência):</small><div class="pv">${sxe(P.g)}</div></div><div><small>Aviso ao representante — sem retorno:</small><div class="pv">${sxe(P.d)}</div></div><div><small>Aviso ao representante — não autorizou:</small><div class="pv">${sxe(P.n)}</div></div><div><small>Aviso ao gerente — sem retorno:</small><div class="pv">${sxe(P.dg)}</div></div>`;
+function sxTxPv(){const e=$('#sxpv');if(e)e.innerHTML=sxTxPvHtml(sxTxPrev())}
+async function sxTxSave(){const m=$('#sxtm');try{const r=await api('crTxtSet',{txt:SX.tx});SX.tx=Object.assign({},r.txt);window.TXT=Object.assign({},r.txt);try{localStorage.setItem('txtCfg',JSON.stringify(window.TXT))}catch(e){}if(m)m.textContent='✔ Salvo. Vale para as próximas mensagens.';toast('✔ Textos salvos.')}catch(e){alert('Não foi possível salvar: '+e.message)}}
+function sxTxReset(){if(!confirm('Voltar todos os textos ao original?'))return;SX.tx=Object.assign({},SX.txPad);SX.dirty.tx=1;sxDraw()}
+try{window.TXT=JSON.parse(localStorage.getItem('txtCfg')||'{}')}catch(e){window.TXT={}}
+(function loop(n){if(cfg.url&&cfg.senha&&loaded){api('crTxtGet').then(r=>{window.TXT=Object.assign({},r.txt);try{localStorage.setItem('txtCfg',JSON.stringify(window.TXT))}catch(e){}}).catch(()=>{})}else if(n<40)setTimeout(()=>loop(n+1),3000)})(0);
+/* ---------- FILA POR PRIORIDADE ---------- */
+const SXP={on:(()=>{try{return localStorage.getItem('sxPrio')!='0'}catch(e){return true}})()};
+const _srt=srt;srt=function(L,df){if(SXP.on&&['ag','au','na'].includes(tab)&&(SORT=='rec'||SORT=='prio')){const t=o=>ms(tab=='ag'?(o.enviadoEm||o.criadoEm):(o.respostaEm||o.enviadoEm||o.criadoEm))||Infinity;return[...L].sort((a,b)=>(sxUrg(b)-sxUrg(a))||(t(a)-t(b)))}return _srt.apply(this,arguments)};
+function sxPrioTg(){SXP.on=!SXP.on;try{localStorage.setItem('sxPrio',SXP.on?'1':'0')}catch(e){}draw()}
+function sxDecor(){if(!['ag','au','na'].includes(tab))return;const now=Date.now();
+ const a=$('#acts');if(a&&!$('#sxpb'))a.insertAdjacentHTML('beforeend',`<button class="${SXP.on?'g':'s'}" id="sxpb" onclick="sxPrioTg()" title="Urgências primeiro, depois quem espera há mais tempo">${SXP.on?'🔥 Fila por prioridade: LIGADA':'Fila por prioridade: desligada'}</button>`);
+ document.querySelectorAll('#tb tr[data-oid]').forEach(tr=>{if(tr.querySelector('.sxb'))return;const o=D.find(x=>x.id==tr.dataset.oid);if(!o)return;const t=ms(tab=='ag'?(o.enviadoEm||o.criadoEm):(o.respostaEm||o.enviadoEm));const td=tr.querySelector('td');if(!td)return;let h='';
+  if(sxUrg(o))h+=`<span class="sxb u" title="Urgência no envio">🔥 URG</span>`;
+  if(t){const m=(now-t)/60000,lim=tab=='ag'?[3,10]:[5,15],c=m<lim[0]?'ok':m<lim[1]?'warn':'bad';h+=`<span class="sxb ${c}" title="${tab=='ag'?'Esperando o cliente':'Esperando há'}">⏱ ${m<1?'<1 min':m<90?Math.round(m)+' min':Math.round(m/60)+' h'}</span>`}
+  if(h)td.insertAdjacentHTML('beforeend','<br>'+h)})}
+/* ---------- RESTAURAR BACKUP ---------- */
+async function bkRest(id){const w=document.createElement('div');w.className='mdl';w.style.zIndex=130;w.innerHTML='<div class="mdb" style="max-width:760px;max-height:90vh;overflow:auto"><h3>↩ Restaurar backup</h3><div class="hint">Lendo o backup…</div></div>';document.body.appendChild(w);const mb=w.querySelector('.mdb');
+ let P;try{P=await api('crBkPrev',{id})}catch(e){mb.innerHTML='<h3>↩ Restaurar backup</h3><div class="hint">Não foi possível ler: '+sxe(e.message)+'</div><button class="s" id="bkrx">Fechar</button>';mb.querySelector('#bkrx').onclick=()=>w.remove();return}
+ const draw2=()=>{mb.innerHTML=`<h3>↩ Restaurar backup</h3><div class="hint">Backup de <b>${bkQuando(P.em)}</b> (${sxe(P.nome)}).</div>
+ <h4>1 · Trazer de volta só o que sumiu <small style="font-weight:400;color:var(--mt)">(seguro: não mexe em nada que existe hoje)</small></h4>
+ ${P.totalFaltam?`<div class="hint">${P.totalFaltam} orçamento(s) existem neste backup e não existem mais no sistema${P.totalFaltam>P.faltam.length?' (mostrando '+P.faltam.length+')':''}. Se você marcar todos, o painel traz de volta todos eles, não só os mostrados.</div><div style="max-height:220px;overflow:auto;border:1px solid var(--bd);border-radius:8px"><table class="sxt2"><tbody>${P.faltam.map(o=>`<tr><td><input type="checkbox" class="bkf" value="${sxe(o.id)}" checked></td><td>${sxe(o.numero)}</td><td>${sxe(o.cliente)}</td><td>${sxe(o.vendedor)}</td><td class="n">${brl(o.valor)}</td></tr>`).join('')}</tbody></table></div><div class="sxrow"><button class="g" id="bkfa">↩ Trazer de volta os marcados</button></div>`:'<div class="hint">Nada faltando: todos os orçamentos deste backup ainda estão no sistema.</div>'}
+ <h4>2 · Restaurar TUDO <small style="font-weight:400;color:#b42318">(volta o sistema ao estado deste backup)</small></h4>
+ <table class="sxt2"><thead><tr><th>Aba</th><th class="n">No backup</th><th class="n">Hoje</th></tr></thead><tbody>${P.abas.map(a=>`<tr><td>${sxe(a.aba)}</td><td class="n">${a.backup}</td><td class="n">${a.agora}</td></tr>`).join('')}</tbody></table>
+ <div class="hint">Tudo o que foi feito <b>depois</b> deste backup será desfeito. Antes de restaurar, o sistema faz um backup de segurança do estado de hoje, então dá para voltar atrás. Para confirmar, digite <b>RESTAURAR</b>:</div>
+ <div class="sxrow"><input type="text" id="bkct" placeholder="RESTAURAR" style="width:160px"><button class="r" id="bkta">Restaurar tudo</button></div>
+ <div class="sxrow"><span id="bkrm" class="hint"></span><button class="s" id="bkrx" style="margin-left:auto">Fechar</button></div>`;
+  mb.querySelector('#bkrx').onclick=()=>w.remove();const m=mb.querySelector('#bkrm');
+  const fa=mb.querySelector('#bkfa');if(fa)fa.onclick=async()=>{const m1=[...mb.querySelectorAll('.bkf')],ids=m1.filter(x=>x.checked).map(x=>x.value);if(!ids.length)return alert('Marque ao menos um.');const todos=m1.length===P.faltam.length&&ids.length===m1.length&&P.totalFaltam>P.faltam.length;fa.disabled=true;m.textContent='Restaurando…';try{const r=await api('crBkFaltam',Object.assign({id},todos?{}:{ids}));m.textContent='✔ '+r.restaurados+' orçamento(s) voltaram.';toast('✔ '+r.restaurados+' orçamento(s) restaurados do backup.');load()}catch(e){m.textContent='Não foi possível: '+e.message;fa.disabled=false}};
+  mb.querySelector('#bkta').onclick=async e=>{if(mb.querySelector('#bkct').value.trim()!=='RESTAURAR')return alert('Digite RESTAURAR para confirmar.');e.target.disabled=true;m.textContent='Fazendo backup de segurança e restaurando… não feche esta tela.';try{const r=await api('crBkTudo',{id,conf:'RESTAURAR'});m.textContent='✔ Restaurado. Backup de segurança: '+(r.seguranca||'feito')+'.';toast('✔ Sistema restaurado do backup.');setTimeout(()=>load(),500)}catch(x){m.textContent='Não foi possível: '+x.message;e.target.disabled=false}}};
+ draw2()}
+/* ---------- TREINAMENTO ---------- */
+const TR=(()=>{
+const SIM_C_ = s => s.replace(/(.)\1+/g, '$1');
+const SIM_CORE_ = new Set(['sim', 'ok', 'okay', 'pode', 'autorizo', 'autorizado', 'autorizada', 'autorizar', 'beleza', 'blz', 'certo', 'combinado', 'fechado', 'confirmo', 'confirmado', 'positivo', 'perfeito', 'claro', 'joia', 'show', 'top', 'uhum', 'aham'].map(SIM_C_));
+const SIM_FILL_ = new Set(['ta', 'esta', 'bom', 'bem', 'tudo', 'ser', 'faturar', 'fatura', 'fature', 'mandar', 'manda', 'seguir', 'siga', 'fazer', 'faz', 'favor', 'por', 'pfv', 'pf', 'obrigado', 'obrigada', 'brigado', 'valeu', 'vlw', 'muito', 'mt', 'senhor', 'sr', 'senhora', 'dia', 'tarde', 'noite', 'boa', 'isso', 'mesmo', 'com', 'certeza', 'o', 'a', 'e', 'pra', 'para', 'entao', 'pode', 'sim'].map(SIM_C_));
+const SIM_EMO_ = /[\u{1F44D}\u{2705}\u{1F44C}\u{1F91D}]/gu;
+const SIM_EMO_OK_ = /[\u{1F64F}\u{1F60A}\u{1F609}\u{1F642}\u{1F600}\u{1F601}\u{1F44F}\u{2764}\u{1F4AA}\u{1F44B}]/gu;
+function simTxt_(t) {
+  let s = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, '');
+  if (!s || s.length > 80 || s.indexOf('?') >= 0) return false;
+  s = s.replace(SIM_EMO_, ' sim ').replace(SIM_EMO_OK_, ' ');
+  if (/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/u.test(s)) return false;
+  const w = s.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean).map(SIM_C_);
+  if (!w.length || w.length > 8) return false;
+  if (!w.every(x => SIM_CORE_.has(x) || SIM_FILL_.has(x))) return false;
+  return w.some(x => SIM_CORE_.has(x)) || /\b(ta|esta) bom\b/.test(w.join(' '));
+}
+const simEmoji_ = e => { const s = String(e || '').replace(/[\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, ''); return !!s && s.replace(SIM_EMO_, '').length === 0; };
+
+const T0=new Date(2026,0,5,9,0,0).getTime(),hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),R=v=>brl(v);
+const sti={EM_ANALISE:['Em análise','#6b7a90'],AGUARDANDO_CONFIRMACAO:['Aguardando cliente','#d98a00'],AUTORIZADO:['AUTORIZADO','#1a8a4a'],NAO_AUTORIZADO:['NÃO AUTORIZADO','#c93030'],AGUARDANDO_ANALISE:['Resposta em texto: decidir','#7a4bd1'],REPROVADO:['Reprovado','#8a3b3b'],FATURADO:['Faturado','#14803c']};
+const mkO=x=>Object.assign({obs:'',ret:0,brinde:'',doc:'ok',st:'EM_ANALISE',f:{},env:0,resp:0,tipo:'casa',lim:20000,uso:0},x);
+const MI=[
+{t:'Cliente da casa autoriza',d:'O caminho mais comum do dia: cliente antigo, dentro do limite. O representante enviou o orçamento pelo portal e ele chegou em Análise.',
+ o:()=>[mkO({n:'50101',c:'MECÂNICA BOA VISTA LTDA',v:'Maria Silva',val:3800,lim:20000,uso:6000})],
+ p:[['Abra o guia de crédito e confira o limite',s=>s.o[0].f.guia,'Clique em “📋 Guia de crédito” no orçamento.'],['Aprove e envie ao cliente',s=>s.o[0].f.sent,'Clique em “✔ Aprovar e enviar ao cliente”.'],['No celular do cliente, toque em AUTORIZO',s=>s.o[0].f.aut,'O celular do cliente fica no meio da tela.'],['Envie ao grupo (Copiar e marcar enviado)',s=>s.o[0].f.grp,'Aparece depois que o cliente autoriza. Veja a mensagem sair no grupo.'],['Marque como faturado',s=>s.o[0].f.fat,'Quando o faturamento sai, marque “💰 Marcar faturado”.']]},
+{t:'Cliente não responde (aviso automático)',d:'O cliente recebeu a mensagem e não respondeu. Depois de 3 minutos o sistema avisa o representante e o gerente dele pelo WhatsApp, sozinho.',
+ o:()=>[mkO({n:'50102',c:'AUTO PEÇAS DO COCAL',v:'João Pereira',val:1250,lim:8000,uso:1500})],
+ p:[['Aprove e envie ao cliente',s=>s.o[0].f.sent,''],['Deixe passar 3 minutos (botão “+3 min”) e veja os avisos',s=>s.o[0].f.rep,'Clique em “⏩ +3 min”. Depois olhe as abas Representante e Gerente.'],['O cliente responde AUTORIZO atrasado',s=>s.o[0].f.aut,''],['Envie ao grupo',s=>s.o[0].f.grp,'']]},
+{t:'Cliente não autorizou',d:'O cliente tocou em NÃO AUTORIZO. O representante e o gerente são avisados e você dá “Ciente”.',
+ o:()=>[mkO({n:'50103',c:'MOTO CENTER IMPERATRIZ',v:'Carlos Lima',val:5600,lim:15000,uso:2000})],
+ p:[['Aprove e envie ao cliente',s=>s.o[0].f.sent,''],['O cliente toca em NÃO AUTORIZO',s=>s.o[0].f.nao,''],['Confira o aviso ao representante e ao gerente',s=>s.o[0].f.repNao,'Veja as abas Representante e Gerente.'],['Dê “Ciente” no orçamento',s=>s.o[0].f.ciente,'']]},
+{t:'Cliente novo (documentação)',d:'Cliente da casa não manda nada. Cliente novo precisa de documentação. O guia só avisa: ele nunca trava o botão Aprovar.',
+ o:()=>[mkO({n:'50104',c:'BORGES & FILHOS MOTOS ME',v:'Maria Silva',val:2900,tipo:'novo',lim:3000,uso:0,doc:'nao'})],
+ p:[['Abra o guia e veja o aviso de documentação',s=>s.o[0].f.guia,''],['Confira a aba 📎 Documentos (botão)',s=>s.o[0].f.docPedido,'Use o botão “📎 Conferir em Documentos”.'],['A análise de documentos é aprovada (simulado)',s=>s.o[0].f.doc,'Na vida real isso é feito na aba Documentos.'],['Aprove e envie ao cliente',s=>s.o[0].f.sent,''],['Cliente autoriza',s=>s.o[0].f.aut,''],['Envie ao grupo',s=>s.o[0].f.grp,'']]},
+{t:'Urgência, retirada e brinde',d:'O representante escreveu na observação: urgência, retirada na loja e um brinde. Veja como a mensagem do grupo fica.',
+ o:()=>[mkO({n:'50105',c:'DISTRIBUIDORA SÃO LUÍS PEÇAS',v:'Ana Costa',val:7400,lim:25000,uso:8000,obs:'URGÊNCIA - cliente vai buscar hoje',ret:1,brinde:'1 CAPACETE'})],
+ p:[['Aprove e envie ao cliente',s=>s.o[0].f.sent,''],['Cliente autoriza',s=>s.o[0].f.aut,''],['Envie ao grupo',s=>s.o[0].f.grp,''],['Confira que a mensagem tem retirada, brinde e URGÊNCIA NO ENVIO',s=>s.o[0].f.conf,'Depois de enviar, clique em “✔ Conferi a mensagem”.']]},
+{t:'Cliente responde em texto',d:'Nem todo cliente toca no botão. “ok pode faturar” ou 👍 o sistema entende sozinho. Já uma dúvida ele NÃO decide: fica para você.',
+ o:()=>[mkO({n:'50161',c:'RODA VIVA MOTOS',v:'João Pereira',val:980,lim:6000,uso:500}),mkO({n:'50162',c:'PEÇAS & CIA MARANHÃO',v:'Carlos Lima',val:2100,lim:6000,uso:1000})],
+ p:[['Aprove e envie os dois orçamentos',s=>s.o[0].f.sent&&s.o[1].f.sent,'Um botão em cada orçamento.'],['No 50161, o cliente escreve “ok pode faturar”',s=>s.o[0].f.auto,'Escolha o orçamento 50161 acima do celular e use a resposta pronta.'],['No 50162, o cliente escreve “vou ver com meu sócio e te falo”',s=>s.o[1].f.amb,'Escolha o orçamento 50162 acima do celular.'],['No 50162, depois de falar com o cliente, marque AUTORIZADO',s=>s.o[1].f.aut,'Use “Marcar AUTORIZADO” no orçamento.']]},
+{t:'Passou do limite',d:'O valor é maior do que o limite sugerido. O limite é só uma sugestão: o analista decide e deixa registrado o motivo.',
+ o:()=>[mkO({n:'50107',c:'COMERCIAL TRIZIDELA MOTOS',v:'Ana Costa',val:9800,lim:10000,uso:6000})],
+ p:[['Abra o guia e veja o aviso de limite',s=>s.o[0].f.guia,''],['Aprove mesmo assim, confirmando a justificativa',s=>s.o[0].f.just,'Ao aprovar, o painel pergunta. Confirme.'],['Cliente autoriza',s=>s.o[0].f.aut,''],['Envie ao grupo',s=>s.o[0].f.grp,'']]},
+{t:'Excluí sem querer (Lixeira)',d:'Excluir nunca apaga de verdade: uma cópia completa vai para a Lixeira e dá para restaurar.',
+ o:()=>[mkO({n:'50180',c:'MOTOPEÇAS ITAQUI LTDA',v:'Maria Silva',val:1640,lim:6000,uso:0})],
+ p:[['Exclua o orçamento',s=>s.o[0].f.exc,''],['Abra a Lixeira e restaure',s=>s.o[0].f.rest,'Na caixa “🗑 Lixeira”, clique em Restaurar.']]}];
+let S=null;
+const gTxt=o=>{try{return txtGrupo({numero:o.n,retirada:o.ret?'sim':'',brinde:o.brinde,obs:o.obs,resposta:''})}catch(e){return o.n+' OK PARA FATURAR.'}};
+const avT=(k,o,g)=>{const D0={avDemora:'Orçamento {numero}: o cliente ainda não deu retorno sobre a autorização.',avNao:'Orçamento {numero}: o cliente não autorizou o faturamento.',avGer:'Representante {rep} — '},T=Object.assign(D0,window.TXT||{}),f=t=>t.replace(/\{numero\}/g,o.n).replace(/\{rep\}/g,o.v);return(g?f(T.avGer):'')+f(k=='nao'?T.avNao:T.avDemora)};
+function start(i){S={m:i,now:T0,o:MI[i].o(),cur:0,chat:'g',msgs:{g:[],r:[],m:[],c:[]},lix:[],dica:0,fim:0,sg:{}};S.o.forEach((o,j)=>S.msgs.c.push({o:j,me:0,t:'Alvorada Motos: o orçamento nº '+o.n+', no valor de '+R(o.val)+', está pronto para faturar. Você autoriza o faturamento?',bt:1,at:T0,pend:1,vis:0}));}
+const push=(c,t,me,o)=>S.msgs[c].push({t,me,at:S.now,o});
+const enviar=i=>{const o=S.o[i];o.st='AGUARDANDO_CONFIRMACAO';o.env=S.now;o.f.sent=1;o.askJust=0;S.cur=i;const m=S.msgs.c.find(x=>x.o==i&&x.bt);m.vis=1;m.at=S.now};
+const avisoNao=o=>{push('r',avT('nao',o,0),0,o);push('m',avT('nao',o,1),0,o);o.f.repNao=1};
+const check=()=>{S.o.forEach((o,i)=>{if(o.st=='AGUARDANDO_CONFIRMACAO'&&!o.f.rep&&S.now-o.env>=180000){o.f.rep=1;push('r',avT('demora',o,0),0,o);push('m',avT('demora',o,1),0,o);S.aviso='📨 O sistema avisou o representante e o gerente do orçamento '+o.n+' (cliente sem retorno há 3 minutos).'}})};
+const A={
+ guia(i){const o=S.o[i];o.f.guia=1;o.guia=!o.guia},
+ aprovar(i){const o=S.o[i],disp=o.lim-o.uso;if(o.val>disp&&!o.f.just){o.askJust=1;return}if(o.tipo=='novo'&&o.doc!='ok')o.f.semDoc=1;enviar(i)},
+ just(i){S.o[i].f.just=1;A.aprovar(i)},canc(i){S.o[i].askJust=0},
+ reprovar(i){const o=S.o[i];o.st='REPROVADO';o.f.rep2=1},
+ docVer(i){S.o[i].f.docPedido=1},docOk(i){const o=S.o[i];o.doc='ok';o.f.doc=1},
+ cli(i,k){const o=S.o[i];if(!['AGUARDANDO_CONFIRMACAO','AGUARDANDO_ANALISE'].includes(o.st)||!o.f.sent)return;const m=S.msgs.c;
+  if(k=='sim'){m.push({o:i,me:1,t:'AUTORIZO',at:S.now});o.st='AUTORIZADO';o.f.aut=1;o.resp=S.now;m.push({o:i,me:0,t:'✔ Obrigado! Autorização registrada.',at:S.now})}
+  else{m.push({o:i,me:1,t:'NÃO AUTORIZO',at:S.now});o.st='NAO_AUTORIZADO';o.f.nao=1;o.resp=S.now;m.push({o:i,me:0,t:'Entendido. Não vamos faturar este orçamento.',at:S.now});avisoNao(o)}},
+ txt(i,t){t=String(t||'').trim();if(!t)return;const o=S.o[i];if(!o.f.sent||!['AGUARDANDO_CONFIRMACAO','AGUARDANDO_ANALISE'].includes(o.st)){S.msgs.c.push({o:i,me:1,t,at:S.now});return}
+  S.msgs.c.push({o:i,me:1,t,at:S.now});if(simTxt_(t)){o.st='AUTORIZADO';o.f.aut=1;o.f.auto=1;o.resp=S.now;S.msgs.c.push({o:i,me:0,t:'✔ Obrigado! Autorização registrada.',at:S.now});S.aviso='✔ O sistema entendeu “'+t+'” como AUTORIZADO e já marcou sozinho. Só reconhece quando tem certeza; na dúvida, deixa para você.'}
+  else{o.st='AGUARDANDO_ANALISE';o.f.amb=1;o.resp=S.now;S.aviso='❓ O sistema NÃO decide em caso de dúvida: o orçamento '+o.n+' foi para “Resposta em texto: decidir”. Você resolve.'}},
+ dec(i,k){const o=S.o[i];if(k=='A'){o.st='AUTORIZADO';o.f.aut=1;o.f.manual=1;o.resp=S.now}else{o.st='NAO_AUTORIZADO';o.f.nao=1;avisoNao(o)}},
+ manual(i){const o=S.o[i];o.st='AUTORIZADO';o.f.manual=1;o.f.aut=1;o.resp=S.now},
+ ciente(i){S.o[i].f.ciente=1},
+ grupo(i){const o=S.o[i],t=gTxt(o);push('g',t,1,o);o.f.grp=1;o.f.msg=t;o.tratado=1;S.chat='g'},
+ conf(i){S.o[i].f.conf=1},
+ fat(i){const o=S.o[i];o.f.fat=1;o.st='FATURADO'},
+ exc(i){const o=S.o[i];o.f.exc=1;S.lix.push(i);o.gone=1},
+ rest(i){const o=S.o[i];o.gone=0;o.f.rest=1;S.lix=S.lix.filter(x=>x!=i)},
+ tempo(n){S.now+=n*60000;check()}};
+function act(f,...a){if(!S)return;S.aviso='';A[f](...a);if(f!='tempo'&&f!='cli'&&f!='txt')check();render()}
+function pass(){return MI[S.m].p.map(p=>!!p[1](S))}
+function btns(o,i){const b=(l,f,c)=>`<button class="${c||'s'}" onclick="TR.act('${f}',${i})">${l}</button>`;const b2=(l,f,x,c)=>`<button class="${c||'s'}" onclick="TR.act('${f}',${i},'${x}')">${l}</button>`;let h='';
+ if(o.st=='EM_ANALISE')h=b('📋 Guia de crédito','guia')+(o.tipo=='novo'?b('📎 Conferir em Documentos','docVer'):'')+(o.tipo=='novo'&&o.doc!='ok'&&o.f.docPedido?b('✔ Aprovar a documentação (simulado)','docOk','g'):'')+b('✔ Aprovar e enviar ao cliente','aprovar','g')+b('✋ Autorizar manualmente','manual')+b('✖ Reprovar','reprovar','r')+(S.m==7?b('🗑 Excluir','exc'):'');
+ else if(o.st=='AGUARDANDO_CONFIRMACAO')h=b('✋ Autorizar manualmente','manual')+b2('Marcar AUTORIZADO','dec','A','g')+b2('Marcar NÃO AUTORIZADO','dec','N','r');
+ else if(o.st=='AGUARDANDO_ANALISE')h=b2('Marcar AUTORIZADO','dec','A','g')+b2('Marcar NÃO AUTORIZADO','dec','N','r');
+ else if(o.st=='AUTORIZADO'&&!o.tratado)h=b('📋 Copiar e marcar enviado ao grupo','grupo','g');
+ else if(o.st=='AUTORIZADO')h=(o.f.grp&&!o.f.conf&&S.m==4?b('✔ Conferi a mensagem','conf'):'')+(!o.f.fat?b('💰 Marcar faturado','fat','g'):'');
+ else if(o.st=='NAO_AUTORIZADO')h=(!o.f.ciente?b('Ciente','ciente','g'):'<small>✔ Ciente</small>');
+ if(o.guia)h+=`<div class="trgd">${gdHtml(o)}</div>`;
+ if(o.askJust)h+=`<div class="trgd" style="border-color:#e09100"><b>Passa do limite sugerido.</b> Aprovar mesmo assim? O limite é só uma sugestão; fica registrado que você decidiu aprovar.<div class="sxrow"><button class="g" onclick="TR.act('just',${i})">Sim, aprovar com justificativa</button><button class="s" onclick="TR.act('canc',${i})">Cancelar</button></div></div>`;
+ return h}
+function gdHtml(o){const disp=o.lim-o.uso,apos=o.uso+o.val,pc=Math.round(apos/o.lim*100),over=o.val>disp;
+ return `<b>📋 Guia de crédito</b><br>Tipo: <b>${o.tipo=='novo'?'Cliente novo':'Cliente da casa'}</b><br>Limite sugerido: <b>${R(o.lim)}</b> · em uso: ${R(o.uso)} · disponível: <b>${R(disp)}</b><br>Este orçamento: <b>${R(o.val)}</b> → ficaria em ${R(apos)} (${pc}% do limite)<br>${over?`<span style="color:#b42318">⚠ Passa do disponível em ${R(o.val-disp)}. Lembre: o limite é só uma sugestão, a decisão é sua.</span>`:'<span style="color:#14803c">✔ Dentro do limite.</span>'}<br>${o.tipo=='novo'?(o.doc=='ok'?'<span style="color:#14803c">✔ Documentação aprovada.</span>':'<span style="color:#b42318">⚠ Cliente novo: precisa de documentação. Ainda não há análise de documentos aprovada.</span>'):'<span style="color:#14803c">✔ Cliente da casa: não precisa enviar nada.</span>'}<br><small style="color:var(--mt)">O guia só avisa. Ele nunca trava o Aprovar ou o Reprovar.</small>`}
+function orcHtml(o,i){if(o.gone)return'';const t=sti[o.st]||[o.st,'#999'];return `<div class="trc ${S.cur==i&&S.o.length>1?'cur':''}"><div><b>#${o.n}</b> ${o.c}<br><small style="color:var(--mt)">${o.v} · ${R(o.val)}</small></div><div style="margin:4px 0"><span class="trs" style="background:${t[1]}">${t[0]}</span>${o.ret?' <span class="trt">retirada</span>':''}${o.brinde?` <span class="trt">brinde: ${o.brinde}</span>`:''}${o.obs?` <span class="trt">obs: ${o.obs}</span>`:''}${o.tipo=='novo'?` <span class="trt">${o.doc=='ok'?'📎 Documentação aprovada':'📎 Sem análise de documentos'}</span>`:''}${o.f.semDoc?' <span class="trt" style="background:#fff4dd">⚠ aprovado sem documentação</span>':''}${o.f.just?' <span class="trt" style="background:#fff4dd">limite: aprovado pelo analista</span>':''}</div><div class="trb">${btns(o,i)}</div></div>`}
+function chatHtml(titulo,sub,msgs,extra){return `<div class="wa"><div class="wah">${titulo}<small>${sub}</small></div><div class="wab">${msgs}</div>${extra||''}</div>`}
+function bub(m){return `<div class="wam ${m.me?'me':''}">${String(m.t).replace(/</g,'&lt;')}${m.bt?'<span class="wabt" onclick="TR.act(\'cli\','+m.o+',\'sim\')">✔ AUTORIZO</span><span class="wabt" onclick="TR.act(\'cli\','+m.o+',\'nao\')">✖ NÃO AUTORIZO</span>':''}<small>${hm(m.at)}${m.me?' ✓✓':''}</small></div>`}
+function render(){const w=$('#sxw');if(!w||tab!='tr')return;const keep=w.scrollTop;w.innerHTML=head()+(TR.v=='ex'?exHtml():prHtml());w.querySelectorAll('.wab').forEach(e=>e.scrollTop=e.scrollHeight)}
+function head(){return `<h3>🎓 Treinamento</h3><div class="sxrow"><button class="${TR.v=='ex'?'g':'s'}" onclick="TR.v='ex';TR.render()">📖 Entender o sistema</button><button class="${TR.v=='pr'?'g':'s'}" onclick="TR.v='pr';if(!TR.S())TR.start(0);TR.render()">🧪 Praticar o dia a dia</button></div>`}
+function prHtml(){if(!S)start(0);const P=pass(),M=MI[S.m],ok=P.every(Boolean),prox=P.findIndex(x=>!x);
+ const c=S.msgs.c.filter(m=>m.o==S.cur&&(m.vis!==0)),cur=S.o[S.cur];
+ const ph=S.chat=='g'?S.msgs.g.map(bub).join('')||'<div class="wam" style="align-self:center;background:#fff3c4;font-size:12px">As mensagens “NNNNN OK PARA FATURAR.” aparecem aqui</div>':S.chat=='r'?S.msgs.r.map(bub).join('')||'<div class="wam" style="align-self:center;background:#fff3c4;font-size:12px">Nenhum aviso ainda</div>':S.msgs.m.map(bub).join('')||'<div class="wam" style="align-self:center;background:#fff3c4;font-size:12px">Nenhum aviso ainda</div>';
+ const tit=S.chat=='g'?'Autorização de faturamento · Alvorada':S.chat=='r'?'Representante: '+(cur?cur.v:''):'Gerente de '+(cur?cur.v:'');
+ const quick=['👍','ok pode faturar','tá bom, pode mandar','vou ver com meu sócio e te falo','quanto fica o frete?'];
+ return `<div class="trbn">🧪 <b>Ambiente de treino.</b> Clientes, valores e mensagens são inventados. Nada aqui é enviado ao WhatsApp nem gravado no sistema.</div>
+ <div class="sxrow">${MI.map((m,i)=>`<button class="${i==S.m?'g':'s'}" onclick="TR.start(${i});TR.render()" title="${m.t}">${i+1}</button>`).join('')}<b style="margin-left:6px">${M.t}</b><span style="margin-left:auto"></span><button class="s" onclick="TR.start(${S.m});TR.render()">↺ Recomeçar</button><button class="s" onclick="TR.S().dica=1;TR.render()">💡 Dica</button></div>
+ <div class="trm"><p style="margin:0 0 6px">${M.d}</p><ol>${M.p.map((p,i)=>`<li class="${P[i]?'ok':i==prox?'nx':''}">${P[i]?'✔':'○'} ${p[0]}${S.dica&&i==prox&&p[2]?`<br><small>💡 ${p[2]}</small>`:''}</li>`).join('')}</ol>${ok?`<div class="trfim">🎉 <b>Missão concluída!</b> ${S.m<MI.length-1?`<button class="g" onclick="TR.start(${S.m+1});TR.render()">Próxima missão ▶</button>`:'Você fez todas as missões.'}</div>`:''}</div>
+ ${S.aviso?`<div class="trav">${S.aviso}</div>`:''}
+ <div class="trg"><div><div class="trh">🖥 Painel (simulado) <span style="float:right;font-weight:400">🕘 ${hm(S.now)} <button class="s" onclick="TR.act('tempo',1)">+1 min</button><button class="s" onclick="TR.act('tempo',3)">+3 min</button></span></div>${S.o.map(orcHtml).join('')}${S.m==7?`<div class="trc"><b>🗑 Lixeira (simulada)</b>${S.lix.length?S.lix.map(i=>`<div style="margin-top:4px">#${S.o[i].n} ${S.o[i].c} <button class="g" onclick="TR.act('rest',${i})">↩ Restaurar</button></div>`).join(''):'<br><small style="color:var(--mt)">Vazia</small>'}</div>`:''}</div>
+ <div><div class="trh">📱 WhatsApp do cliente${S.o.length>1?' · escolha o orçamento:':''}</div>${S.o.length>1?`<div class="sxrow">${S.o.map((o,i)=>`<button class="${i==S.cur?'g':'s'}" onclick="TR.S().cur=${i};TR.render()">#${o.n}</button>`).join('')}</div>`:''}${chatHtml(cur?cur.c:'Cliente','mensagem da Alvorada Motos',c.length?c.map(bub).join(''):'<div class="wam" style="align-self:center;background:#fff3c4;font-size:12px">Ainda não recebeu nada. Aprove e envie o orçamento.</div>',`<div class="waq">${quick.map(q=>`<span onclick="TR.act('txt',${S.cur},this.dataset.q)" data-q="${q}">${q}</span>`).join('')}</div>`)}</div>
+ <div><div class="trh">💬 WhatsApp Web do analista</div><div class="sxrow"><button class="${S.chat=='g'?'g':'s'}" onclick="TR.S().chat='g';TR.render()">Grupo</button><button class="${S.chat=='r'?'g':'s'}" onclick="TR.S().chat='r';TR.render()">Representante${S.msgs.r.length?' ('+S.msgs.r.length+')':''}</button><button class="${S.chat=='m'?'g':'s'}" onclick="TR.S().chat='m';TR.render()">Gerente${S.msgs.m.length?' ('+S.msgs.m.length+')':''}</button></div>${chatHtml(tit,S.chat=='g'?'Faturamento, Você':'enviado pela extensão',ph)}</div></div>`}
+function exHtml(){const ch=(t,c)=>`<span class="trs" style="background:${c}">${t}</span>`,ar='<span class="trar">➜</span>';
+ return `<div class="hint">Aqui você entende como o sistema funciona, na ordem em que as coisas acontecem. Quando quiser treinar com situações do dia a dia, abra <b>🧪 Praticar</b>.</div>
+ <h4>O caminho de um orçamento</h4><div class="trfl">${ch('1 · Representante envia no portal','#2457d6')}${ar}${ch('2 · Em análise (você)','#6b7a90')}${ar}${ch('3 · Aprovar e enviar','#2a6fdb')}${ar}${ch('4 · Cliente responde no WhatsApp','#d98a00')}${ar}${ch('5 · AUTORIZADO','#1a8a4a')}${ar}${ch('6 · Grupo: “NNNNN OK PARA FATURAR.”','#075e54')}${ar}${ch('7 · Faturado','#14803c')}</div>
+ <div class="hint">Se o cliente não autoriza, o orçamento vira <b>NÃO AUTORIZADO</b> e o representante e o gerente são avisados. Se responde com uma dúvida, vira <b>Resposta em texto: decidir</b> e fica com você.</div>
+ <h4>Cada passo, em poucas palavras</h4><div class="trl">
+ <div><b>1 · Portal</b>O representante anexa o PDF do orçamento. Ele <b>não vê dado de cliente</b> e <b>não define prazo, valor nem liberação</b>: isso é só da gerência, supervisão e diretoria.</div>
+ <div><b>2 · Análise</b>O orçamento chega em <b>📋 Orçamentos › Análise</b>. Abra o <b>Guia de crédito</b>: ele mostra limite, quanto está em uso e se o cliente é da casa ou novo. <b>O guia só avisa; nunca trava</b> o Aprovar ou o Reprovar.</div>
+ <div><b>3 · Documentação</b>Cliente da casa não manda nada. Cliente novo precisa de documentação, que se acompanha em <b>📎 Documentos</b>. O selo no orçamento mostra se já está aprovada.</div>
+ <div><b>4 · Aprovar e enviar</b>O cliente recebe a mensagem no WhatsApp com os botões AUTORIZO e NÃO AUTORIZO. Entrada em PIX + boleto é combinada só por conversa; nunca vai no orçamento.</div>
+ <div><b>5 · Resposta</b>Botão, texto claro (“ok pode faturar”) ou 👍 viram AUTORIZADO sozinhos. Dúvida ou texto estranho nunca é decidido pelo sistema.</div>
+ <div><b>6 · Grupo</b>Com o envio automático LIGADO, a extensão posta no grupo: “50101 OK PARA FATURAR.” e, se tiver, retirada, brinde e “URGÊNCIA NO ENVIO”.</div>
+ <div><b>7 · Faturado</b>Marque como faturado quando a nota sair. Depois de um tempo, os encerrados vão para o arquivo.</div></div>
+ <h4>Avisos automáticos ao representante e ao gerente</h4><div class="trl"><div><b>Cliente sem retorno</b>Depois de 3 minutos (configurável), dentro do horário de expediente: “Orçamento 48213: o cliente ainda não deu retorno sobre a autorização.”</div><div><b>Não autorizou</b>“Orçamento 48214: o cliente não autorizou o faturamento.” O gerente recebe a mesma frase com o nome do representante na frente.</div></div>
+ <h4>As cores das situações</h4><div class="trfl">${Object.keys(sti).map(k=>ch(sti[k][0],sti[k][1])).join(' ')}</div>
+ <h4>Regras de ouro</h4><ul class="trul"><li>O guia e os limites são <b>sugestões</b>. A decisão final é do analista.</li><li><b>Nada é apagado de verdade.</b> Excluir manda para a 🗑 Lixeira e dá para restaurar. Existe backup de hora em hora.</li><li>Prazo normal é até 60 dias. Fora disso, só gerência, supervisão ou diretoria.</li><li>O representante nunca vê dados do cliente no portal.</li><li>Se a 🩺 Saúde mostrar vermelho, avise antes de continuar o dia.</li></ul>
+ <h4>Situações reais do dia a dia</h4><div class="trl">${MI.map((m,i)=>`<div><b>${i+1} · ${m.t}</b>${m.d}<br><button class="s" onclick="TR.v='pr';TR.start(${i});TR.render()">🧪 Praticar esta</button></div>`).join('')}</div>`}
+const css=document.createElement('style');css.textContent=`.trbn{background:#fff4dd;color:#7a4b00;border-radius:10px;padding:9px 12px;margin:8px 0}.trav{background:#e7f0ff;color:#12388a;border-radius:10px;padding:9px 12px;margin:8px 0}
+.trm{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:8px 0}.trm ol{margin:6px 0 0;padding-left:0;list-style:none}.trm li{padding:3px 0;color:var(--mt)}.trm li.ok{color:#14803c}.trm li.nx{color:var(--tx);font-weight:600}.trfim{margin-top:8px;padding:8px 10px;background:#e8f6ee;border-radius:8px}
+.trg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}.trh{font-weight:700;margin:4px 0 6px}
+.trc{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}.trc.cur{outline:2px solid #2457d6}.trb{display:flex;gap:6px;flex-wrap:wrap}.trb button{font-size:12px;padding:5px 9px}
+.trs{display:inline-block;color:#fff;border-radius:9px;padding:2px 9px;font-size:12px;font-weight:700}.trt{display:inline-block;background:var(--th);border-radius:8px;padding:1px 7px;font-size:11px;color:var(--mt)}
+.trgd{flex-basis:100%;background:var(--th);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5}
+.wa{border-radius:14px;overflow:hidden;border:1px solid var(--bd);background:#efeae2;display:flex;flex-direction:column;height:440px;color:#111}.wah{background:#075e54;color:#fff;padding:9px 12px;font-weight:600}.wah small{display:block;font-weight:400;opacity:.8;font-size:11px}.wab{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.wam{max-width:86%;padding:6px 9px;border-radius:8px;font-size:13px;background:#fff;align-self:flex-start;box-shadow:0 1px 1px rgba(0,0,0,.14);white-space:pre-wrap}.wam.me{background:#d9fdd3;align-self:flex-end}.wam small{display:block;text-align:right;color:#667;font-size:10px;margin-top:2px}
+.wabt{display:block;text-align:center;color:#027eb5;font-weight:700;padding:7px;border-top:1px solid #e3e3e3;margin-top:6px;cursor:pointer}.waq{display:flex;gap:6px;flex-wrap:wrap;padding:7px;background:#f0f2f5}.waq span{background:#fff;border:1px solid #d0d5dd;border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer}
+.trfl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.trar{color:var(--mt)}.trl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.trl>div{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}.trl>div>b:first-child{display:block;margin-bottom:2px}.trul{line-height:1.7}`;document.head.appendChild(css);
+return{act,render,start,S:()=>S,v:'ex',get ex(){return exHtml}}})();
+function sxTr(w){w.innerHTML='';TR.render()}
+
+/*SX-END*/</script></body></html>
