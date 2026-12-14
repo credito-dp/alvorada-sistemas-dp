@@ -684,7 +684,7 @@ function draw(){
  const bd=tab=='an',ct=tab=='ct',cf=tab=='cf',lg=tab=='lg',cl=tab=='cl';$('#flt').style.display=(lg||cl)?'none':'flex';$('#lem').style.display=(lg||cl)?'none':'flex';$('#clw').style.display=cl?'block':'none';$('#q').parentElement.style.display=cl?'none':'flex';$('#kb').style.display=bd?'grid':'none';$('#tbl').style.display=(bd||ct||cf||lg||cl)?'none':'table';$('#tl').style.display=lg?'table':'none';$('#tc').style.display=ct?'table':'none';$('#tf').style.display=cf?'table':'none';
  const B=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
  $('#acts').innerHTML={an:B('Marcar todos','selAll(true)','s')+B('Desmarcar','selAll(false)','s')+'<b id="cnt" style="color:#64708a;font-weight:500"></b>'+B('✔ Aprovar e enviar selecionados',"aprovarEnviar([...sel])",'g')+B('⏭ Pular contato (com justificativa)',"pularContato([...sel])",'s')+B('✋ Autorizar manualmente',"autorizarManual([...sel])",'g')+B('💬 Mensagem ao cliente',"msgCliente([...sel])",'s')+B('✖ Reprovar selecionados',"act('credito',{valor:'R'})",'r')+B('📁 Encerrar reprovação (selecionados)',"encerrarReprov([...sel])",'s')+B('🗑 Excluir selecionados',"act('excluir')",'s')+B('💾 Salvar contatos selecionados','salvarSel()','s'),or:B('✔ Aprovar e enviar',"aprovarEnviar([...sel])",'g')+B('⏭ Pular contato (com justificativa)',"pularContato([...sel])",'s')+B('✋ Autorizar manualmente',"autorizarManual([...sel])",'g')+B('💬 Mensagem ao cliente',"msgCliente([...sel])",'s')+B('Reprovar',"act('credito',{valor:'R'})",'r')+B('Excluir',"act('excluir')",'s')+B('💾 Salvar contatos selecionados','salvarSel()','s'),
-  ag:arBtn()+B('🔄 Reenviar mensagem ao cliente',"reenviar([...sel])",'s')+B('✋ Autorizar manualmente',"autorizarManual([...sel])",'g')+B('💬 Mensagem ao cliente',"msgCliente([...sel])",'s')+B('Marcar AUTORIZADO',"act('status',{valor:'AUTORIZADO'})",'g')+B('Marcar NÃO AUTORIZADO',"act('status',{valor:'NAO_AUTORIZADO'})",'r')+B('🗑 Excluir',"act('excluir')",'s'),
+  ag:arBtn()+B('📨 Avisar representante agora',"arManual()",'s')+B('🔄 Reenviar mensagem ao cliente',"reenviar([...sel])",'s')+B('✋ Autorizar manualmente',"autorizarManual([...sel])",'g')+B('💬 Mensagem ao cliente',"msgCliente([...sel])",'s')+B('Marcar AUTORIZADO',"act('status',{valor:'AUTORIZADO'})",'g')+B('Marcar NÃO AUTORIZADO',"act('status',{valor:'NAO_AUTORIZADO'})",'r')+B('🗑 Excluir',"act('excluir')",'s'),
   au:grpBtn()+B('📋 Copiar para enviar ao grupo','copiar()')+B('📋 Copiar e marcar enviado',"copiarEnviar()",'g')+B('✔ Marcar enviado ao grupo',"act('tratar')",'g')+B('💰 Marcar faturado',"fat(true)",'g')+B('🗑 Excluir',"act('excluir')",'s'),fa:B('↩ Desfazer faturado',"fat(false)",'s')+B('🗑 Excluir',"act('excluir')",'s'),na:arBtn()+B('🔄 Reenviar mensagem ao cliente',"reenviar([...sel])",'s')+B('✔ Cliente mudou de ideia → AUTORIZADO',"mudouIdeia([...sel])",'g')+B('Ciente',"act('tratar')",'g')+B('🗑 Excluir',"act('excluir')",'s'),to:B('🗑 Excluir',"act('excluir')",'s'),ct:'',rc:'',cf:B('⬇ Exportar para Excel','expCsv()','s')+B('Importar confirmados anteriores','impAnt()','s'),lg:B('↻ Atualizar agora','load()','s'),cl:'',cr:''}[tab.startsWith('u:')?'to':tab];cnt();$('#pg').style.display='none';
  if(lg)return registro();if(cl)return clTab();
  if(cf)return confirmados();
@@ -785,6 +785,28 @@ async function arToggle(){if(AR.on){AR.on=false;arSave();arMsg('');arUi();toast(
  const pg=await grpCall('ping',{},2500);if(!pg||!pg.ok){alert('Não achei a extensão "Grupo de autorização" neste navegador.\n\nInstale a versão 1.1.0 no Chrome deste computador e recarregue o painel (Ctrl+F5).');return}
  if(!/^1\.(1|[2-9])|^[2-9]\./.test(String(pg.versao||''))){alert('A extensão deste computador é a versão '+(pg.versao||'antiga')+'. Para avisar o representante é preciso a 1.1.0.\n\nSubstitua os arquivos, clique em recarregar em chrome://extensions, dê F5 no WhatsApp Web e Ctrl+F5 no painel.');return}
  AR.desde=new Date().toISOString();AR.on=true;arSave();AR.pausa=0;arMsg('');arUi();toast('📨 Aviso ao representante ligado neste computador. Vale só para orçamentos de agora em diante. Mantenha o WhatsApp Web aberto.');arRc();setTimeout(arTick,800)}
+async function arManual(){const L=D.filter(o=>sel.has(o.id)&&o.status=='AGUARDANDO_CONFIRMACAO');
+ if(!L.length)return alert('Marque na lista os orçamentos que ainda estão aguardando o cliente e clique de novo.\n\nO aviso manual vai para o representante de cada orçamento marcado.');
+ if(GRP.busy)return alert('O painel está enviando outra mensagem pela extensão agora. Espere alguns segundos e tente de novo.');
+ if(!confirm('Avisar o representante de '+L.length+' orçamento(s) que o cliente ainda não respondeu?\n\n'+L.slice(0,8).map(o=>'• '+o.numero+' — '+(o.vendedor||'(sem representante)')).join('\n')+(L.length>8?'\n… e mais '+(L.length-8):'')+'\n\nA mensagem é a mesma do aviso automático e sai pelo WhatsApp Web deste computador.'))return;
+ GRP.busy=1;const res={ok:0,sem:[],pul:[],err:[]};
+ try{const pg=await grpCall('ping',{},3000);
+  if(!pg||!pg.ok){alert('Não achei a extensão "Grupo de autorização" neste navegador.');return}
+  if(!/^1\.(1|[2-9])|^[2-9]\./.test(String(pg.versao||''))){alert('A extensão deste computador é a versão '+(pg.versao||'antiga')+'. Para avisar o representante é preciso a 1.1.0 ou mais nova.');return}
+  if(!pg.wa){alert('Abra o WhatsApp Web neste navegador e tente de novo.');return}
+  for(const o of L){let r;try{r=await api('avisoPegar',{id:o.id,tipo:'demora',pc:GRP.pc,min:2,manual:1})}catch(e){res.err.push(o.numero+': '+(/desconhecida/i.test(e.message)?'publique o Apps Script v50':e.message));break}
+   if(r.pular){res.pul.push(o.numero+' ('+(r.motivo||'não precisa')+')');continue}if(r.ocupado){res.pul.push(o.numero+' (outro computador está enviando)');continue}
+   if(r.semContato){res.sem.push(o.numero+' — '+(r.vendedor||'sem representante'));continue}
+   const e=await grpCall('contato',{tel:r.tel,texto:r.texto},75000);
+   if(e&&e.ok){for(let i=0;i<3;i++){try{await api('avisoOk',{id:o.id,tipo:'demora',pc:GRP.pc});break}catch(z){await new Promise(w=>setTimeout(w,1500))}}res.ok++;toast('📨 Aviso enviado a '+r.vendedor+' — orçamento '+o.numero)}
+   else{try{await api('avisoSolta',{id:o.id,tipo:'demora',pc:GRP.pc})}catch(z){}res.err.push(o.numero+': '+((e&&e.erro)||'a extensão não conseguiu enviar'));break}
+   await new Promise(z=>setTimeout(z,3500))}}
+ finally{GRP.busy=0}
+ const t=[res.ok?'✔ '+res.ok+' aviso(s) enviado(s).':'Nenhum aviso foi enviado.'];
+ if(res.sem.length)t.push('Sem contato cadastrado (aba Contatos de representantes):\n'+res.sem.join('\n'));
+ if(res.pul.length)t.push('Não enviados:\n'+res.pul.join('\n'));
+ if(res.err.length)t.push('Falhou:\n'+res.err.join('\n'));
+ alert(t.join('\n\n'));try{load()}catch(e){}}
 async function arRc(){try{const r=await api('ctRepLista');AR.rc=r.lista||[];AR.ger=r.gerentes||[];AR.rcOk=1}catch(e){}}
 function arCand(){const ag=Date.now(),L=[],ds=AR.desde?new Date(AR.desde).getTime():0,ok=k=>!AR.feito[k]&&!(AR.sem[k]&&ag-AR.sem[k]<600000);if(!arHora())return L;
  D.forEach(o=>{if(o.status=='AGUARDANDO_CONFIRMACAO'&&o.enviadoEm){const t=new Date(o.enviadoEm).getTime();if(t>=ds&&ag-t>=AR.min*60000&&ag-t<=14*3600000&&ok(o.id+'|demora'))L.push({o,tipo:'demora'},{o,tipo:'demoraG'})}
