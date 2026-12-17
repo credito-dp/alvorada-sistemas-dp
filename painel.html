@@ -537,9 +537,9 @@ const inCol=(o,c)=>c.s.includes(o.status)&&(c.k=='M'?!o.analista:c.k=='N'?!!o.an
 const grp=L=>{const g={};L.forEach(o=>(g[o.analista]=g[o.analista]||[]).push(o));return Object.keys(g).sort().map(n=>`<div class="an2">👤 ${esc(n)} <small>(${g[n].length})</small></div>`+g[n].map(o=>card(o,'N')).join('')).join('')};;
 let cfg=JSON.parse(localStorage.getItem('cfg')||'{}'),D=[],CT=[],CF=[],CFL=[],LG=[],WH=[],loaded=false,F1='',F2='',tab='an',sel=new Set(),q='',dragging=false;
 const $=s=>document.querySelector(s),brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const API_LEIT=/^(list|log|docList|docFiles|crFileGet|crLoad|crAvGet|crSpcList|crSpcGet|crParcIdx|crParcGet|crVozGet|crChavesGet|crBackupStatus|crBackupGet|arqList|arqPrev|crDriveBusca|crFolder|crUsoGet|crHistCli|crSaude|crBkPrev|crTxtGet|crLixLista)$/,
+const API_LEIT=/^(crMwTodos|list|log|docList|docFiles|crFileGet|crLoad|crAvGet|crSpcList|crSpcGet|crParcIdx|crParcGet|crVozGet|crChavesGet|crBackupStatus|crBackupGet|arqList|arqPrev|crDriveBusca|crFolder|crUsoGet|crHistCli|crSaude|crBkPrev|crTxtGet|crLixLista)$/,
  API_CRIT=/^(credito|enviar|status|reenviar|autorizarManual|tratar|excluir|atualizarOrc|arquivar|excluirContato|salvarContato|editar)$/,
- API_BG=/^(crFileGet|docFiles|docList|crAvGet|crAvSet|crSpcList|crSpcGet|crParcIdx|crParcGet|crBackupStatus|crBackupGet|crDriveBusca|arqList|arqPrev)$/,
+ API_BG=/^(crMwTodos|crFileGet|docFiles|docList|crAvGet|crAvSet|crSpcList|crSpcGet|crParcIdx|crParcGet|crBackupStatus|crBackupGet|crDriveBusca|arqList|arqPrev)$/,
  API_RAP=/^(list|log|docList|crLoad|crAvGet|crVozGet|crChavesGet|crBackupStatus|crUsoGet|arqList)$/,
  API_LONGO=/^(credito|enviar|status|reenviar|crUpload|docEnviar|crSave|crParcPut|importar|importarConfirmados|crBackupAgora)$/;
 let CRITN=0;
@@ -2023,6 +2023,22 @@ function crFalta(x){const c=x.c||{},L=[],dg=crDg(x.doc);
  return L}
 const crList=()=>[...new Set([...Object.keys(CR.cli),...D.map(crK)])].map(crInfo);
 function crSave(){CR.ts=Date.now();clearTimeout(crSave.t);crSave.t=setTimeout(async()=>{let js;try{js=JSON.stringify(CR)}catch(e){return}try{localStorage.setItem('crData',js)}catch(e){if(!crSave.q){crSave.q=1;toast('⚠ Dados de crédito grandes demais para guardar neste navegador: ficam salvos no Drive (Apps Script).')}}try{if(cfg.url)await api('crSave',{json:js})}catch(e){toast('💳 Crédito salvo só neste computador (falta atualizar o Apps Script: veja credito-apps-script.gs)')}},800)}
+/* ---------- MicroWork: a extensão lê a Ficha Financeira; o painel atualiza saldo em aberto e histórico de pagamento (nada é apagado) ---------- */
+let MWC=(()=>{try{return JSON.parse(localStorage.getItem('mwc')||'{}')||{}}catch(e){return{}}})(),MWS=+(localStorage.getItem('mwSince')||0);
+function mwCli(e,key){const ks=Object.keys(CR.cli||{});let k=key[0]!='c'?ks.find(x=>crDg(x)==key):'';if(!k&&key[0]=='c'&&e.cod)k=ks.find(x=>String((CR.cli[x]||{}).cod||'')==String(e.cod));return k||''}
+function mwAplica(){let mud=0;Object.keys(MWC).forEach(key=>{const e=MWC[key];if(!e||!e.ab)return;const k=mwCli(e,key);if(!k)return;const c=CR.cli[k];if(c.mw&&c.mw.ts>=e.ts)return;
+ c.mw={ts:e.ts,ab:e.ab,av:e.av,at:e.at,q:e.q,pg:{n:(e.pg||{}).n,pct:(e.pg||{}).pct,med:(e.pg||{}).med,max:(e.pg||{}).max},juros:e.juros,reneg:e.reneg,ult:e.ult,desde:e.desde};
+ c.aberto=Number(e.ab.valor)||0;
+ if(e.pg&&e.pg.n>0){const h=c.hi=c.hi||{};h.tot=e.pg.n;h.dia=e.pg.dia;h.pgto=e.pg.pct;h.atraso=e.pg.med;h.dist=e.pg.dist;
+  if(e.desde){const a=Math.max(0,Math.round((Date.now()-new Date(e.desde+'T12:00:00'))/864e5/365.25*10)/10);if(!(Number(h.anos)>a))h.anos=a}
+  if(h.reneg===''||h.reneg==null)h.reneg=Number(e.reneg)||0;
+  const q=crHistCalc({anos:h.anos,atraso:h.atraso,reneg:h.reneg,pgto:h.pgto});if(q){h.cls=q.cls;h.pts=q.pts}}
+ crLog(k,'Atualizado pelo MicroWork: em aberto '+brl(c.aberto)+' ('+e.ab.n+' parcela(s), '+((e.at||{}).n||0)+' em atraso)'+(e.pg&&e.pg.pct!=null?', '+e.pg.pct+'% pagas em dia':''));mud++});
+ if(mud)draw();return mud}
+async function mwPull(){try{if(!cfg.url||document.hidden)return;const j=await api('crMwTodos',{since:MWS});let m=0;Object.keys(j.c||{}).forEach(k=>{MWC[k]=j.c[k];if(j.c[k].ts>MWS)MWS=j.c[k].ts;m++});if(m){try{localStorage.setItem('mwc',JSON.stringify(MWC));localStorage.setItem('mwSince',MWS)}catch(e){}}if(m||!mwPull.ok){mwPull.ok=1;mwAplica()}}catch(e){}}
+function mwHtml(c){const m=c.mw;if(!m)return'<div class="hint" style="margin:6px 0">🔄 <b>MicroWork:</b> ainda sem leitura deste cliente. Abra a Ficha Financeira dele no MicroWork (com a extensão instalada) que o painel atualiza sozinho.</div>';
+ const dd=s=>s?s.split('-').reverse().join('/'):'-';
+ return'<div style="border:1px solid #d9e0ea;border-radius:10px;padding:8px 10px;margin:6px 0;background:#f6f9ff"><b>🔄 MicroWork</b> <span class="hint">atualizado em '+new Date(m.ts).toLocaleString('pt-BR')+'</span><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:12px"><span>Em aberto: <b>'+brl(m.ab.valor)+'</b> ('+m.ab.n+')</span><span>A vencer: <b>'+brl(m.av.valor)+'</b> ('+m.av.n+(m.av.prox?', próxima '+dd(m.av.prox):'')+')</span><span style="color:'+(m.at.n?'#c93030':'#1a8a4a')+'">Em atraso: <b>'+brl(m.at.valor)+'</b> ('+m.at.n+(m.at.n?', até '+m.at.max+' dias':'')+')</span><span>Quitadas: <b>'+m.q.n+'</b></span>'+(m.pg.pct!=null?'<span>Pagas em dia: <b>'+m.pg.pct+'%</b>'+(m.pg.med?' · atraso médio '+m.pg.med+' dia(s)':'')+'</span>':'')+(m.juros?'<span>Juros já pagos: <b>'+brl(m.juros)+'</b></span>':'')+(m.ult?'<span>Último pagamento: <b>'+dd(m.ult)+'</b></span>':'')+'</div></div>'}
 async function crPull(){try{if(!cfg.url||document.hidden)return;if(crPull.big&&Date.now()-(crPull.t||0)<3e5)return;crPull.t=Date.now();const j=await api('crLoad');if(j.cfg)CRDRV=j.cfg;if(!j.json){eqSync();return}crPull.big=j.json.length>2e6;const r=JSON.parse(j.json);if(r.ts>CR.ts){CR=r;CR.cfg=Object.assign({},CRD,CR.cfg||{});localStorage.setItem('crData',JSON.stringify(CR));draw()}eqSync()}catch(e){}}
 /* equipes: sincroniza com o Drive (dentro do JSON de crédito) para aparecer em qualquer computador/celular */
 function eqSync(){try{const lt=+localStorage.getItem('clEquipesTs')||0;if(CR.eq&&(CR.eqTs||0)>lt){EQ=CR.eq;localStorage.setItem('clEquipes',JSON.stringify(EQ));localStorage.setItem('clEquipesTs',CR.eqTs);if(typeof CLS=='object'&&CLS.e&&CLS.e!='_sem'&&!EQ.find(e=>e.id==CLS.e))CLS.e='';draw()}else if(EQ.length&&(!CR.eq||lt>(CR.eqTs||0))){CR.eq=JSON.parse(JSON.stringify(EQ));CR.eqTs=lt||Date.now();crSave()}}catch(e){}}
@@ -2168,6 +2184,7 @@ ${crLim3Html(k)}
  <div id="cr_hb" style="display:${(I.tipo||tp)=='casa'?'block':'none'}"><h4 class="cfh">🏠 Histórico interno (cliente da casa)</h4>
  <div class="bar"><button class="s" id="cr_hq" type="button">📝 Preencher histórico guiado (o sistema pergunta e calcula)</button></div>
  <div class="crg">${inp('cr_h1','Tempo de relacionamento (anos)',(c.hi||{}).anos||'','number')}${inp('cr_h2','Média de dias de atraso (dias)',(c.hi||{}).atraso||'','number')}${inp('cr_h3','Renegociações (ocorrências)',(c.hi||{}).reneg||'','number')}${inp('cr_h4','Pagamento em dia (%)',(c.hi||{}).pgto||'','number')}<label class="crl">Classificação<select class="tin" id="cr_h5"><option value="">-</option>${[['Excelente',30],['Bom',20],['Regular',10],['Ruim',0]].map(x=>`<option value="${x[0]}" ${(c.hi||{}).cls==x[0]?'selected':''}>${x[0]} (${x[1]})</option>`).join('')}</select></label>${inp('cr_h6','Pontuação',(c.hi||{}).pts===undefined?'':(c.hi||{}).pts,'number')}</div></div>
+ ${mwHtml(c)}
  <h4 class="cfh">🔗 Mesmo cliente em outro CNPJ/CPF</h4>
  <div class="hint">Use quando o cliente compra em mais de um cadastro (ex.: o CNPJ estourou o limite e passou a faturar no CPF). Os limites são somados e o cliente continua sendo tratado como cliente da casa, com o histórico do outro cadastro.</div>
  <div id="cr_ol">${(c.outros||[]).map(crOutroRow).join('')}</div><div class="bar"><button class="s" id="cr_oa" type="button">+ Adicionar outro CNPJ/CPF</button></div>
@@ -3244,7 +3261,7 @@ var GDP=[
 
 
 
-crPull();setInterval(crPull,60000);
+crPull();setInterval(crPull,60000);setTimeout(mwPull,4000);setInterval(mwPull,30000);
 /*PS-START*/ /* PESQUISAS SPC E PROCESSOS: fila de trabalho. Marcou, já salva na ficha do cliente com dia, hora e quem pesquisou. */
 const PS={q:'',t:'todos',f:'pend',meses:2,n:100,rec:new Set(),pend:{},undo:{}};
 const psTs=p=>p?(p.hr||(p.dt?new Date(p.dt+'T12:00:00').getTime():0)):0;
