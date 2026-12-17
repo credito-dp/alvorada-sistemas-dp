@@ -2030,7 +2030,8 @@ function mwAplica(){let mud=0;Object.keys(MWC).forEach(key=>{const e=MWC[key];if
  c.mw={ts:e.ts,ab:e.ab,av:e.av,at:e.at,q:e.q,pg:{n:(e.pg||{}).n,pct:(e.pg||{}).pct,med:(e.pg||{}).med,max:(e.pg||{}).max},juros:e.juros,reneg:e.reneg,ult:e.ult,desde:e.desde};
  c.aberto=Number(e.ab.valor)||0;
  if(e.pg&&e.pg.n>0){const h=c.hi=c.hi||{};h.tot=e.pg.n;h.dia=e.pg.dia;h.pgto=e.pg.pct;h.atraso=e.pg.med;h.dist=e.pg.dist;
-  if(e.desde){const a=Math.max(0,Math.round((Date.now()-new Date(e.desde+'T12:00:00'))/864e5/365.25*10)/10);if(!(Number(h.anos)>a))h.anos=a}
+  if(e.desde){if(!h.desde||e.desde<h.desde)h.desde=e.desde;const a=Math.max(0,Math.round((Date.now()-new Date(h.desde+'T12:00:00'))/864e5/365.25*10)/10);h.anos=a}
+  if(e.vl){h.vc=e.vl.vc;h.vp=e.vl.vp;h.va=e.vl.va;h.vmc=e.vl.vmc;h.vma=e.vl.vma}
   if(h.reneg===''||h.reneg==null)h.reneg=Number(e.reneg)||0;
   const q=crHistCalc({anos:h.anos,atraso:h.atraso,reneg:h.reneg,pgto:h.pgto});if(q){h.cls=q.cls;h.pts=q.pts}}
  crLog(k,'Atualizado pelo MicroWork: em aberto '+brl(c.aberto)+' ('+e.ab.n+' parcela(s), '+((e.at||{}).n||0)+' em atraso)'+(e.pg&&e.pg.pct!=null?', '+e.pg.pct+'% pagas em dia':''));mud++});
