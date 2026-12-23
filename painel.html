@@ -4721,8 +4721,34 @@ function mwpUi(){const w=$('#mww');if(!w)return;const old=document.getElementByI
  g('mwp_pr').onclick=async()=>{try{await api('crMwPesStop',{parar:MWP.parar?0:1});await mwpGet()}catch(e){alert(e.message)}mwTab(1)};
  g('mwp_lp').onclick=async()=>{if(!confirm('Tirar da fila quem ainda não foi consultado?'))return;try{await api('crMwPesStop',{limpar:1,parar:MWP.parar});await mwpGet()}catch(e){alert(e.message)}mwTab(1)};
  el.querySelectorAll('.mwpre').forEach(b=>b.onclick=()=>mwpEnvia(mwTodos().filter(x=>x.key==b.dataset.k)))}
+
+var MWA={};
+function mwaInner(c,k){let h=MWH0(c);try{const p=c&&c.pes;if(p&&p.out&&p.out.length)h+='<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:13px"><b>🔎 Possível(is) outro(s) cadastro(s) no MicroWork:</b> '+p.out.map(o=>esc('cód '+o.cod+' · '+o.nome+(o.doc?' · '+maskDoc(o.doc):'')+' ('+o.mot+')')).join('; ')+'</div>'}catch(e){}return mwaBanner(k)+h}
+function mwaBanner(k){const a=MWA[k];if(!a||(a.fim&&a.ok))return'';const st=(t,cor)=>'<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:'+(cor?'#fde8e8':'#e8f0ff')+';color:'+(cor||'#1b3f8f')+';font-size:13px">'+t+'</div>';
+ if(a.fim)return st(a.erro?'⚠ Não consegui ler a Ficha Financeira agora: '+esc(a.erro)+'. Os dados abaixo são da última leitura.':'⚠ O robô não respondeu em 4 minutos (parece desligado). Os dados abaixo são da última leitura.','#b42318');
+ const q=a.key&&MWQ.q[a.key],idade=Date.now()-a.t0;
+ if(q&&q.st=='r')return st('🔎 O robô está lendo a Ficha Financeira deste cliente agora…');
+ if(q&&q.st=='p'&&idade>45000)return st('⏳ Na fila da Ficha Financeira, mas nenhum robô pegou ainda. Confira se a janela do robô está ligada.');
+ return st('⏳ Consultando a Ficha Financeira deste cliente (débitos e parcelas em aberto)…')}
+function mwaRedesenha(k){document.querySelectorAll('.mwbox').forEach(b=>{if(b.dataset.k!==k)return;const c=CR.cli[k];if(c)b.innerHTML=mwaInner(c,k)})}
+async function mwaPoll(k){const a=MWA[k];if(!a||a.fim)return;
+ try{await mwPull();await mwQGet()}catch(e){}
+ const c=CR.cli[k],q=a.key&&MWQ.q[a.key];
+ if(c&&c.mw&&c.mw.ts>=a.t0){a.fim=1;a.ok=1;toast('🔄 Ficha Financeira atualizada: '+(c.nome||''))}
+ else if(q&&q.st=='e'){a.fim=1;a.erro=String(q.erro||'erro')}
+ else if(Date.now()-a.t0>4*60000){a.fim=1}
+ mwaRedesenha(k);if(!a.fim)setTimeout(()=>mwaPoll(k),4000)}
+async function mwaPede(k){const c=CR.cli[k];if(!c||!cfg.url)return;
+ if(c.mw&&Date.now()-c.mw.ts<20*60000)return;
+ if(MWA[k]&&!MWA[k].fim&&Date.now()-MWA[k].t0<4*60000)return;
+ const it=mwItemK(k,c);if(!it||!it.key)return;
+ MWA[k]={t0:Date.now(),key:it.key};mwaRedesenha(k);
+ try{await api('crMwFilaSet',{itens:[{key:it.key,nome:it.nome||c.nome,cod:it.cod,doc:it.doc,rb:0,pri:1}]})}catch(e){MWA[k].fim=1;MWA[k].erro='não consegui pedir a leitura ('+String(e.message||e).slice(0,60)+')';mwaRedesenha(k);return}
+ mwaRedesenha(k);setTimeout(()=>mwaPoll(k),3000)}
 (function(){const _t=mwTab;mwTab=function(f){const r=_t.apply(this,arguments);try{mwpUi()}catch(e){console.error(e)}return r};
  const _q=mwQGet;mwQGet=async function(){await _q.apply(this,arguments);try{await mwpGet()}catch(e){}};
- const _h=mwHtml;mwHtml=function(c){let h=_h.apply(this,arguments);try{const p=c&&c.pes;if(p&&p.out&&p.out.length)h+='<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff4d6;color:#7a5200;font-size:13px"><b>🔎 Possível(is) outro(s) cadastro(s) no MicroWork:</b> '+p.out.map(o=>esc('cód '+o.cod+' · '+o.nome+(o.doc?' · '+maskDoc(o.doc):'')+' ('+o.mot+')')).join('; ')+'</div>'}catch(e){}return h}})();
+ window.MWH0=mwHtml;mwHtml=function(c){const k=Object.keys(CR.cli).find(z=>CR.cli[z]===c)||'';return'<div class="mwbox" data-k="'+escA(k)+'">'+mwaInner(c,k)+'</div>'};
+ const _co=crOpen;crOpen=function(k,tp){const r=_co.apply(this,arguments);try{if(k)mwaPede(k)}catch(e){console.error(e)}return r};
+})();
 </script>
 </body></html>
