@@ -4959,9 +4959,9 @@ async function lgTts(texto){const keys=dcKeysAll();if(!keys.length)throw new Err
 let lgVT=0;function lgVSalva(){try{localStorage.setItem('lgvVoz',JSON.stringify(LG.v))}catch(e){}clearTimeout(lgVT);lgVT=setTimeout(()=>{api('avaVozSet',{voz:{modelo:LG.v.modelo,voz:LG.v.voz,estilo:LG.v.estilo}}).catch(()=>{})},1500)}
 async function lgVCarrega(){try{const r=await api('avaVozGet',{});if(r&&r.voz){Object.assign(LG.v,{modelo:r.voz.modelo||LG.v.modelo,voz:r.voz.voz||LG.v.voz,estilo:r.voz.estilo||LG.v.estilo});const w=$('#sxw');if(w&&$('#lgmo')){$('#lgmo').value=LG.v.modelo;$('#lgvz').value=LG.v.voz;$('#lges').value=LG.v.estilo}}}catch(e){}}
 function lgStatus(){const v=LG.visto,ag=LG.agora||Date.now();let cls='warn',ic='⚪',t='A Ava ainda não deu sinal.',s='Ligue o computador da Ava e abra o 5-ATENDER-O-SISTEMA.';
- if(LG.err){cls='bad';ic='⚠';t='Não consegui falar com o Apps Script.';s=/desconhecida|ação/i.test(LG.err)?'O Apps Script ainda não está na versão com a Ava (v60). Publique a Nova versão.':LG.err}
+ if(LG.err){cls='bad';ic='⚠';t='Não consegui falar com o Apps Script.';s=/desconhecida|ação/i.test(LG.err)?'O Apps Script ainda não está na versão com a Ava (v62). Publique a Nova versão.':LG.err}
  else if(v&&v.t){const seg=Math.max(0,(ag-v.t)/1000),idade=sxAge(v.t);if(seg<90){cls='ok';ic='🟢';t='Ava conectada';s='Último sinal há '+idade+(v.estado?' · '+esc(v.estado):'')}else if(seg<600){cls='warn';ic='🟡';t='Ava sem sinal há '+idade;s=(v.estado?'Último estado: '+esc(v.estado)+'. ':'')+'Veja se o computador e a janela do 5-ATENDER continuam abertos.'}else{cls='bad';ic='🔴';t='Ava sem sinal há '+idade;s='O computador da Ava está desligado, sem internet ou com o programa fechado.'}}
- let aviso='';if(!LG.err&&!LG.tokenOk)aviso='<div class="sxbn bad">O Apps Script ainda não tem a senha da Ava (propriedade AVA_TOKEN). Veja o passo a passo abaixo.</div>';
+ let aviso='';if(!LG.err&&LG.dentro===0)aviso+='<div class="sxbn warn">Agora está fora do horário de ligação. '+(LG.h.teste?'Os pedidos de teste são liberados; pedidos de verdade esperam o horário.':'Nenhuma ligação sai, nem de teste. Ajuste o horário abaixo ou marque "liberar testes fora do horário".')+'</div>';if(!LG.err&&!LG.tokenOk)aviso='<div class="sxbn bad">O Apps Script ainda não tem a senha da Ava (propriedade AVA_TOKEN). Veja o passo a passo abaixo.</div>';
  return aviso+'<div class="sxs '+cls+'"><span class="ic">'+ic+'</span><div><b>'+t+'</b><small>'+s+'</small></div></div>'}
 function lgChip(o){if(o.status=='aguardando')return'<span class="sxb warn">⏳ Na fila</span>';if(o.status=='ligando')return'<span class="sxb ok">📞 Ligando…</span>';if(o.status=='cancelada')return'<span class="sxb u" style="background:#777">Cancelada</span>';if(o.status=='expirada')return'<span class="sxb bad">⌛ Expirou: a Ava não buscou</span>';const r=LGRES[o.resultado]||['—','warn'];return'<span class="sxb '+r[1]+'">'+r[0]+'</span>'}
 function lgTabela(){const L=LG.lista;if(!L.length)return'<div class="hint">Nenhuma ligação ainda. Peça uma ligação de teste acima.</div>';
@@ -4971,6 +4971,7 @@ function lgResp(){const r=LG.f.resp;if(!String(r).trim())return'<div class="hint
 function lgHtml(){const f=LG.f;return`<div id="lgroot"><h3>📞 Ava — ligações de confirmação</h3>
 <div class="hint">A Ava é a assistente de voz que liga para o cliente e pergunta se pode faturar. Aqui você testa. Nada é enviado a cliente de verdade: só chama o número que você digitar.</div>
 <div id="lgst">${lgStatus()}</div>
+${lgHorHtml()}
 <h4>🔊 Voz da Ava com o Gemini: ouvir antes de usar</h4>
 <div class="sxf"><div class="hint">As chaves ficam guardadas no servidor (as mesmas da aba Documentação). Em outro computador, é só abrir o painel com o endereço e a senha: elas já vêm. Aqui você só testa a voz; as ligações ainda usam a voz do computador da Ava.</div>
 <div id="lgkl">${lgChavesHtml()}</div>
@@ -4987,7 +4988,7 @@ function lgHtml(){const f=LG.f;return`<div id="lgroot"><h3>📞 Ava — ligaçõ
 <div class="hint">Se a Ava ler a instrução em voz alta, deixe o “jeito de falar” mais curto. O modelo “preview” pode mudar ou sair do ar; se um modelo der erro, troque por outro da lista.</div></div>
 <details style="margin:10px 0"><summary><b>Como ligar a Ava (passo a passo)</b></summary><div class="sxf">
 <ol style="margin:4px 0 8px 18px;padding:0;line-height:1.55">
-<li>No Apps Script, cole o <b>Codigo-v60</b> e publique uma <b>Nova versão</b> (as Propriedades continuam).</li>
+<li>No Apps Script, cole o <b>Codigo-v62</b> e publique uma <b>Nova versão</b> (as Propriedades continuam).</li>
 <li>Gere a senha da Ava aqui embaixo e coloque a <b>mesma</b> em dois lugares: Apps Script › Configurações do projeto › Propriedades do script › <code>AVA_TOKEN</code>, e no <code>config.ini</code> da Ava (campo <code>token</code>).</li>
 <li>No computador da Ava (Windows, ligado e com internet): extraia a pasta <b>ava</b>, rode <code>0-INSTALAR.bat</code> (demora; baixa a voz), copie <code>config-exemplo.ini</code> para <code>config.ini</code> e preencha <code>url</code> e <code>token</code>.</li>
 <li>Para o primeiro teste, use a página de teste no celular: <code>1-ABRIR-NO-CELULAR.bat</code> e deixe aberto. (Para WhatsApp de verdade, troque a ponte para 8090 e use o <code>3-ABRIR-WHATSAPP.bat</code>.)</li>
@@ -5013,8 +5014,21 @@ function lgHtml(){const f=LG.f;return`<div id="lgroot"><h3>📞 Ava — ligaçõ
 <div class="sxf"><label>Escreva o que o cliente responderia (voz ou mensagem)</label><input type="text" id="lgrs" value="${escA(f.resp)}" placeholder="pode faturar">
 <div id="lgrr" style="margin-top:8px">${lgResp()}</div>
 <div class="sxrow"><button class="mini" id="lgsf">Conferir os ${LGV_CASOS.length} exemplos</button><span class="hint" id="lgsm"></span></div></div></div>`}
-async function lgLoad(bg){try{const r=await api('avaLista',{});if(r&&r.erro)throw new Error(r.erro);LG.lista=r.lista||[];LG.visto=r.visto||null;LG.tokenOk=r.tokenOk?1:0;LG.agora=r.agora||Date.now();LG.err=''}catch(e){LG.err=String(e.message||e)}
- const a=$('#lgst');if(a)a.innerHTML=lgStatus();const b=$('#lgtb');if(b)b.innerHTML=lgTabela()}
+const LGD=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+LG.h={inicio:'08:00',fim:'18:00',dias:[0,1,2,3,4,5],teste:1};LG.dentro=null;LG.hDirty=0;
+function lgHorHtml(){const h=LG.h;return`<div class="sxf" id="lghr"><b>🕒 Horário em que a Ava pode ligar</b>
+<div class="sxrow" style="gap:12px"><label style="margin:0">Das <input type="time" id="lghi" value="${escA(h.inicio)}"></label><label style="margin:0">às <input type="time" id="lhf" value="${escA(h.fim)}"></label>
+${LGD.map((d,i)=>'<label style="margin:0;font-weight:400"><input type="checkbox" data-lgd="'+i+'"'+(h.dias.includes(i)?' checked':'')+'> '+d+'</label>').join('')}</div>
+<label style="font-weight:400;margin-top:6px"><input type="checkbox" id="lght"${h.teste?' checked':''}> Liberar as ligações de TESTE fora do horário (pedidos de verdade continuam só no horário).</label>
+<div class="sxrow"><button class="mini s" id="lghs">Salvar horário</button><span class="hint" id="lghm"></span><span class="hint" id="lghn">${lgHorAgora()}</span></div>
+<div class="hint">Vale na hora para o computador da Ava (ele pergunta ao sistema a cada ~20 segundos). Horário de Brasília.</div></div>`}
+function lgHorAgora(){return LG.dentro===null?'':LG.dentro?'Agora: dentro do horário.':'Agora: fora do horário.'}
+function lgHorBind(w){const g=s=>w.querySelector(s),ler=()=>({inicio:g('#lghi').value,fim:g('#lhf').value,dias:[...w.querySelectorAll('[data-lgd]')].filter(x=>x.checked).map(x=>Number(x.dataset.lgd)),teste:g('#lght').checked?1:0});
+ const sujo=()=>{LG.hDirty=1;LG.h=ler();g('#lghm').textContent='Não salvo ainda.'};
+ ['#lghi','#lhf','#lght'].forEach(x=>g(x).onchange=sujo);w.querySelectorAll('[data-lgd]').forEach(x=>x.onchange=sujo);
+ g('#lghs').onclick=async()=>{const m=g('#lghm'),h=ler();m.textContent='Salvando…';try{const r=await api('avaHorarioSet',h);if(r&&r.erro)throw new Error(r.erro);LG.h=r.horario||h;LG.dentro=r.dentro;LG.hDirty=0;m.textContent='✔ Salvo.';g('#lghn').textContent=lgHorAgora();const a=$('#lgst');if(a)a.innerHTML=lgStatus()}catch(e){m.textContent='⚠ '+String(e.message||e)}}}
+async function lgLoad(bg){try{const r=await api('avaLista',{});if(r&&r.erro)throw new Error(r.erro);LG.lista=r.lista||[];LG.visto=r.visto||null;LG.tokenOk=r.tokenOk?1:0;LG.agora=r.agora||Date.now();LG.err='';if(r.horario&&!LG.hDirty){LG.h=r.horario;const w=$('#lghr');if(w&&!w.contains(document.activeElement)){const g=x=>w.querySelector(x);g('#lghi').value=LG.h.inicio;g('#lhf').value=LG.h.fim;g('#lght').checked=!!LG.h.teste;w.querySelectorAll('[data-lgd]').forEach(x=>x.checked=LG.h.dias.includes(Number(x.dataset.lgd)))}}if(r.dentro!==undefined)LG.dentro=r.dentro}catch(e){LG.err=String(e.message||e)}
+ const a=$('#lgst');if(a)a.innerHTML=lgStatus();const b=$('#lgtb');if(b)b.innerHTML=lgTabela();const hn=$('#lghn');if(hn)hn.textContent=lgHorAgora()}
 function lgBind(w){const g=s=>w.querySelector(s),sync=()=>{const f=LG.f;f.tel=g('#lgtel').value;f.cli=g('#lgcli').value;f.rep=g('#lgrep').value;f.val=g('#lgval').value;f.trat=g('#lgtr').value;lgSave();g('#lgpv').innerHTML=lgPreview()};
  ['#lgtel','#lgcli','#lgrep','#lgval'].forEach(s=>g(s).oninput=sync);g('#lgtr').onchange=sync;
  g('#lgok').onchange=e=>{LG.f.ok=e.target.checked;g('#lgcr').disabled=!e.target.checked};
@@ -5040,7 +5054,7 @@ function lgVBind(w){const g=q=>w.querySelector(q),V=LG.v;
  g('#lgbx').onclick=()=>{if(!LG.wav)return;const a=document.createElement('a');a.href=URL.createObjectURL(LG.wav);a.download='voz-da-ava.wav';a.click()};
  g('#lgcli').addEventListener('input',()=>{if(V.frase!='livre'&&V.frase!=''){const k=g('#lgfr').value;g('#lgtx').value=lgFrases()[k][1]}});
  ['#lgrep','#lgval','#lgtr'].forEach(q=>{g(q).addEventListener('input',()=>{const k=g('#lgfr').value;if(k!='livre')g('#lgtx').value=lgFrases()[k][1]});g(q).addEventListener('change',()=>{const k=g('#lgfr').value;if(k!='livre')g('#lgtx').value=lgFrases()[k][1]})})}
-function lgBuild(w){w.innerHTML=lgHtml();lgBind(w);lgVBind(w);lgLoad();lgVCarrega()}
+function lgBuild(w){w.innerHTML=lgHtml();lgBind(w);lgHorBind(w);lgVBind(w);lgLoad();lgVCarrega()}
 (function(){const _sb=sxBuild;sxBuild=function(w,a){if(tab=='lv')return lgBuild(w);return _sb(w,a)}})();
 setInterval(()=>{try{if(tab!='lv'||document.hidden||!$('#lgroot'))return;const pend=LG.lista.some(o=>o.status=='aguardando'||o.status=='ligando');if(pend||Date.now()-LG.t>15000){LG.t=Date.now();lgLoad(1)}}catch(e){}},4000);
 })();
