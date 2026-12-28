@@ -4959,7 +4959,7 @@ async function lgTts(texto){const keys=dcKeysAll();if(!keys.length)throw new Err
 let lgVT=0;function lgVSalva(){try{localStorage.setItem('lgvVoz',JSON.stringify(LG.v))}catch(e){}clearTimeout(lgVT);lgVT=setTimeout(()=>{api('avaVozSet',{voz:{modelo:LG.v.modelo,voz:LG.v.voz,estilo:LG.v.estilo}}).catch(()=>{})},1500)}
 async function lgVCarrega(){try{const r=await api('avaVozGet',{});if(r&&r.voz){Object.assign(LG.v,{modelo:r.voz.modelo||LG.v.modelo,voz:r.voz.voz||LG.v.voz,estilo:r.voz.estilo||LG.v.estilo});const w=$('#sxw');if(w&&$('#lgmo')){$('#lgmo').value=LG.v.modelo;$('#lgvz').value=LG.v.voz;$('#lges').value=LG.v.estilo}}}catch(e){}}
 function lgStatus(){const v=LG.visto,ag=LG.agora||Date.now();let cls='warn',ic='⚪',t='A Ava ainda não deu sinal.',s='Ligue o computador da Ava e abra o 5-ATENDER-O-SISTEMA.';
- if(LG.err){cls='bad';ic='⚠';t='Não consegui falar com o Apps Script.';s=/desconhecida|ação/i.test(LG.err)?'O Apps Script ainda não está na versão com a Ava (v63). Publique a Nova versão.':LG.err}
+ if(LG.err){cls='bad';ic='⚠';t='Não consegui falar com o Apps Script.';s=/desconhecida|ação/i.test(LG.err)?'O Apps Script ainda não está na versão com a Ava (v64). Publique a Nova versão.':LG.err}
  else if(v&&v.t){const seg=Math.max(0,(ag-v.t)/1000),idade=sxAge(v.t);if(seg<90){cls='ok';ic='🟢';t='Ava conectada';s='Último sinal há '+idade+(v.estado?' · '+esc(v.estado):'')}else if(seg<600){cls='warn';ic='🟡';t='Ava sem sinal há '+idade;s=(v.estado?'Último estado: '+esc(v.estado)+'. ':'')+'Veja se o computador e a janela do 5-ATENDER continuam abertos.'}else{cls='bad';ic='🔴';t='Ava sem sinal há '+idade;s='O computador da Ava está desligado, sem internet ou com o programa fechado.'}}
  let aviso='';if(!LG.err&&LG.dentro===0)aviso+='<div class="sxbn warn">Agora está fora do horário de ligação. '+(LG.h.teste?'Os pedidos de teste são liberados; pedidos de verdade esperam o horário.':'Nenhuma ligação sai, nem de teste. Ajuste o horário abaixo ou marque "liberar testes fora do horário".')+'</div>';if(!LG.err&&!LG.tokenOk)aviso='<div class="sxbn bad">O Apps Script ainda não tem a senha da Ava (propriedade AVA_TOKEN). Veja o passo a passo abaixo.</div>';
  return aviso+'<div class="sxs '+cls+'"><span class="ic">'+ic+'</span><div><b>'+t+'</b><small>'+s+'</small></div></div>'}
@@ -4988,13 +4988,13 @@ ${lgHorHtml()}
 <div class="hint">Se a Ava ler a instrução em voz alta, deixe o “jeito de falar” mais curto. O modelo “preview” pode mudar ou sair do ar; se um modelo der erro, troque por outro da lista.</div></div>
 <details style="margin:10px 0"><summary><b>Como ligar a Ava (passo a passo)</b></summary><div class="sxf">
 <ol style="margin:4px 0 8px 18px;padding:0;line-height:1.55">
-<li>No Apps Script, cole o <b>Codigo-v63</b> e publique uma <b>Nova versão</b> (as Propriedades continuam).</li>
+<li>No Apps Script, cole o <b>Codigo-v64</b> e publique uma <b>Nova versão</b> (as Propriedades continuam).</li>
 <li>Gere a senha da Ava aqui embaixo e coloque a <b>mesma</b> em dois lugares: Apps Script › Configurações do projeto › Propriedades do script › <code>AVA_TOKEN</code>, e no <code>config.ini</code> da Ava (campo <code>token</code>).</li>
 <li>No computador da Ava (Windows, ligado e com internet): extraia a pasta <b>ava</b>, rode <code>0-INSTALAR.bat</code> (demora; baixa a voz), copie <code>config-exemplo.ini</code> para <code>config.ini</code> e preencha <code>url</code> e <code>token</code>.</li>
 <li>Para o primeiro teste, use a página de teste no celular: <code>1-ABRIR-NO-CELULAR.bat</code> e deixe aberto. (Para WhatsApp de verdade, troque a ponte para 8090 e use o <code>3-ABRIR-WHATSAPP.bat</code>.)</li>
 <li>Abra o <code>5-ATENDER-O-SISTEMA.bat</code> e deixe a janela aberta. Quando esta aba mostrar “Ava conectada”, faça o teste.</li>
 <li>A Ava só liga dentro do horário do <code>config.ini</code> (inicio, fim, dias).</li></ol>
-<div class="sxrow"><button class="mini" id="lggt">🔑 Gerar senha da Ava</button><input type="text" id="lgtk" readonly placeholder="a senha aparece aqui" style="flex:1;min-width:260px"><button class="mini" id="lgct">Copiar senha</button></div>
+<div class="sxrow"><button class="mini" id="lggt">🔑 Gerar senha da Ava</button><input type="text" id="lgtk" readonly placeholder="a senha aparece aqui" style="flex:1;min-width:260px"><button class="mini" id="lgct">Copiar senha</button><button class="mini s" id="lggv">Gravar esta senha no Apps Script</button></div>
 <div class="sxrow"><span>Endereço para o config.ini:</span><input type="text" id="lgur" readonly value="${escA(cfg.url||'')}" style="flex:1;min-width:260px"><button class="mini" id="lgcu">Copiar endereço</button></div>
 <div class="hint">A senha não fica guardada no painel: aparece só aqui, até você fechar a página. Não envie a ninguém.</div></div></details>
 <h4>Fazer uma ligação de teste</h4>
@@ -5035,6 +5035,7 @@ function lgBind(w){const g=s=>w.querySelector(s),sync=()=>{const f=LG.f;f.tel=g(
  g('#lgcr').onclick=async()=>{const f=LG.f,v=Number(String(f.val).replace(/\./g,'').replace(',','.'));const m=g('#lgms');if(!f.ok)return;g('#lgcr').disabled=true;m.textContent='Enviando…';try{const r=await api('avaCria',{telefone:f.tel,cliente:f.cli,representante:f.rep,valor:v,tratamento:f.trat,analista:ME});if(r&&r.erro)throw new Error(r.erro);m.textContent='✔ Na fila. A Ava busca em até ~20 segundos.';await lgLoad()}catch(e){m.textContent='⚠ '+String(e.message||e)}g('#lgcr').disabled=!LG.f.ok};
  g('#lgrf').onclick=()=>lgLoad();
  g('#lggt').onclick=()=>{const a=new Uint8Array(20);crypto.getRandomValues(a);LG.tok=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');g('#lgtk').value=LG.tok};
+ g('#lggv').onclick=async()=>{if(!LG.tok)return toast('Gere a senha primeiro.');if(!confirm('Gravar esta senha no Apps Script? Se já havia uma, ela deixa de valer.'))return;try{const r=await api('avaTokenSet',{novoToken:LG.tok});if(r&&r.erro)throw new Error(r.erro);toast('✔ Senha gravada no Apps Script ('+r.tamanho+' caracteres). Agora copie a mesma senha para o config.ini.');lgLoad()}catch(e){toast('⚠ '+String(e.message||e))}};
  g('#lgct').onclick=()=>{if(!g('#lgtk').value)return toast('Gere a senha primeiro.');lgCopia(g('#lgtk').value,'Senha copiada.')};
  g('#lgcu').onclick=()=>lgCopia(g('#lgur').value,'Endereço copiado.');
  g('#lgrs').oninput=e=>{LG.f.resp=e.target.value;g('#lgrr').innerHTML=lgResp()};
