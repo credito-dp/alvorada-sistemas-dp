@@ -2057,7 +2057,7 @@ async function mwAutoRep(){if(!mwArOn()||!cfg.url||typeof D=='undefined'||!Array
  D.forEach(o=>{if(o.origem!='REPRESENTANTE'||o.status!='EM_ANALISE'||MWAR.includes(o.id))return;const t=new Date(o.criadoEm||o.enviadoEm||Date.now()).getTime();if(!isNaN(t)&&t<lim)return;
   const d=dcZ(o.cnpj),cod=String(o.codigo||'').replace(/\D/g,''),doc=d.length==11||d.length==14?d:'',key=doc||(cod?'c'+cod:'');if(!key){MWAR.push(o.id);return}
   let c=null;try{c=CR.cli[crK(o)]}catch(e){}if(c&&c.mw&&Date.now()-c.mw.ts<6*3600000){MWAR.push(o.id);return}
-  L.push({o,it:{key,nome:o.cliente||key,cod,doc,rb:0,pri:1}})});
+  L.push({o,it:{key,nome:o.cliente||key,cod,doc,rb:0,pri:1,auto:1}})});
  if(!L.length)return;mwAutoRep.on=1;
  try{const pc={},itens=[];L.forEach(x=>{const it=x.it,g=it.cod||it.key;let e=pc[g];if(!e){pc[g]=it;itens.push(it);return}if(!e.doc&&it.doc){e.doc=it.doc;e.key=it.doc}});await api('crMwFilaSet',{itens});L.forEach(x=>MWAR.push(x.o.id));toast('🔄 Pedi a leitura urgente no MicroWork de '+itens.length+' cliente(s) com orçamento novo.')}catch(e){}
  finally{mwAutoRep.on=0;MWAR=MWAR.slice(-400);try{localStorage.setItem('mwAr',JSON.stringify(MWAR))}catch(e){}}}
@@ -4617,19 +4617,19 @@ function mwPend(){const R=[];mwTodos().forEach(x=>{const q=MWQ.q[x.key];if(q&&(q
  const dias=(Date.now()-c.mw.ts)/864e5,pz=mwPrazo(c);if(dias>=pz)R.push({...x,mot:'Prazo vencido ('+pz+' dias)',ult:'há '+Math.floor(dias)+' dia(s)'})});
  return R.sort((a,b)=>String(a.nome).localeCompare(String(b.nome)))}
 function mwFeitos(){const R=[];Object.keys(CR.cli||{}).forEach(k=>{const c=CR.cli[k];if(!c||!c.mw)return;const dias=(Date.now()-c.mw.ts)/864e5,pz=mwPrazo(c);if(dias<pz)R.push({k,c,dias,pz})});return R.sort((a,b)=>b.c.mw.ts-a.c.mw.ts)}
-async function mwQGet(){try{const r=await api('crMwFilaGet',{});if(r&&r.q){MWQ={q:r.q,parar:r.parar||0,ts:Date.now(),err:'',rob:r.rob||{},ajuda:r.ajuda!==0}}}catch(e){MWQ.err=String(e.message||e)}}
+async function mwQGet(){try{const r=await api('crMwFilaGet',{});if(r&&r.q){MWQ={q:r.q,parar:r.parar||0,ts:Date.now(),err:'',rob:r.rob||{},ajuda:r.ajuda!==0,dedic:Number(r.dedic)||0}}}catch(e){MWQ.err=String(e.message||e)}}
 function mwQCont(){const L=Object.values(MWQ.q);return{p:L.filter(x=>x.st=='p').length,r:L.filter(x=>x.st=='r').length,o:L.filter(x=>x.st=='o').length,e:L.filter(x=>x.st=='e')}}
 async function mwEnvia(itens){if(!itens.length)return;try{const r=await api('crMwFilaSet',{itens:itens.map(x=>({key:x.key,nome:x.nome,cod:x.cod,doc:x.doc,rb:MWRB}))});toast('✔ '+(r.novos||0)+' cliente(s) na fila '+(MWRB?'do Robô '+MWRB:'do robô'));MWSEL.clear();await mwQGet()}catch(e){alert('Não consegui colocar na fila: '+e.message+'\nConfirme se publicou a NOVA versão (v55) do Apps Script.')}mwTab(1)}
 function mwRobs(){const ns=new Set([1,2]);Object.keys(MWQ.rob||{}).forEach(k=>{if(+k)ns.add(+k)});Object.values(MWQ.q).forEach(x=>{if(x.rb)ns.add(x.rb);if(x.rob)ns.add(x.rob)});return[...ns].sort((a,b)=>a-b)}
 function mwRbOpt(v,txt){let o='<option value="0"'+(v==0?' selected':'')+'>'+txt+'</option>';for(let n=1;n<=6;n++)o+='<option value="'+n+'"'+(v==n?' selected':'')+'>Robô '+n+'</option>';return o}
 function mwRobCard(){const L=Object.values(MWQ.q),ag=Date.now(),R=mwRobs(),sem=L.filter(x=>x.st=='p'&&!x.rb).length;
  const lin=R.map(n=>{const r=(MWQ.rob||{})[n]||{},fila=L.filter(x=>x.st=='p'&&x.rb==n).length,le=L.find(x=>x.st=='r'&&x.rob==n),vivo=r.ts&&ag-r.ts<25000,
-  est=le?'🔎 lendo <b>'+esc(le.nome)+'</b>':vivo?'🟢 livre, aguardando':r.ts?'⚪ sem sinal há '+Math.max(1,Math.round((ag-r.ts)/60000))+' min':'⚪ ainda não conectou';
+  est=(le?'🔎 lendo <b>'+esc(le.nome)+'</b>':vivo?'🟢 livre, aguardando':r.ts?'⚪ sem sinal há '+Math.max(1,Math.round((ag-r.ts)/60000))+' min':'⚪ ainda não conectou')+(MWQ.dedic==n?' <span class="mini" style="background:#e8eef8;color:#1b4a99;font-weight:700;padding:1px 7px;border-radius:99px">🎯 só orçamentos dos representantes</span>':'');
   return `<tr style="border-bottom:1px solid #e5e9f0"><td><b>Robô ${n}</b></td><td>${est}</td><td>${fila} na fila dele</td><td class="hint">${r.feitos||0} feitos hoje · ${r.erros||0} com erro</td><td><button class="s mwsolta" data-n="${n}" ${fila?'':'disabled'}>Soltar a fila dele</button></td></tr>`}).join('');
  return `<div class="card" style="padding:12px"><h4 style="margin:0 0 6px">🤖 Robôs <span class="hint">(cada janela de robô escolhe o seu número no canto inferior esquerdo da tela do MicroWork)</span></h4>
  <table style="width:100%;border-collapse:collapse;font-size:13px"><tbody>${lin}</tbody></table>
  <div class="bar" style="margin-top:8px">Dividir a fila pendente igualmente entre <input class="tin" type="number" id="mw_nn" min="1" max="6" value="${MWN}" style="width:60px"> robôs <button class="s" id="mw_dv" ${L.some(x=>x.st=='p')?'':'disabled'}>Dividir</button>
- <label style="margin-left:10px"><input type="checkbox" id="mw_aj" ${MWQ.ajuda?'checked':''}> Robô sem serviço ajuda os outros</label><label style="margin-left:10px"><input type="checkbox" id="mw_ar" ${mwArOn()?'checked':''}> Ler na hora quando o representante lançar orçamento</label></div>
+ <label style="margin-left:10px"><input type="checkbox" id="mw_aj" ${MWQ.ajuda?'checked':''}> Robô sem serviço ajuda os outros</label><label style="margin-left:10px" title="Esse robô só lê os clientes dos orçamentos que os representantes lançam. Os outros robôs não pegam esses pedidos, a não ser que ele fique mais de 2 minutos sem sinal.">🎯 Robô só dos orçamentos dos representantes: <select id="mw_dd" class="tin" style="width:auto">${mwRbOpt(MWQ.dedic||0,'Nenhum')}</select></label><label style="margin-left:10px"><input type="checkbox" id="mw_ar" ${mwArOn()?'checked':''}> Ler na hora quando o representante lançar orçamento</label></div>
  <div class="hint" style="margin-top:4px">Sem dono (qualquer robô pega): ${sem}. Cliente que já está sendo lido não troca de robô.</div></div>`}
 function mwTab(f){const w=$('#mww');if(!w)return;if(!f&&document.activeElement&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#mww'))return;
  const P=mwPend(),F=mwFeitos(),Q=mwQCont(),mot=[...new Set(P.map(x=>x.mot.replace(/ \(.*\)/,'')))],V=P.filter(x=>(!MWF||x.mot.indexOf(MWF)==0)&&(!MWB||(x.nome+' '+x.doc+' '+x.cod).toLowerCase().indexOf(MWB.toLowerCase())>=0)),
@@ -4661,6 +4661,7 @@ function mwTab(f){const w=$('#mww');if(!w)return;if(!f&&document.activeElement&&
  const vai=async(act,o)=>{try{await api(act,o);await mwQGet()}catch(e){alert(e.message+'\nConfirme se publicou a NOVA versão (v55) do Apps Script.')}mwTab(1)};
  g('mw_rb').onchange=e=>{MWRB=+e.target.value||0};
  g('mw_dv').onclick=()=>{MWN=Math.max(1,Math.min(6,+g('mw_nn').value||2));vai('crMwFilaDividir',{n:MWN})};
+ g('mw_dd').onchange=e=>vai('crMwFilaDedica',{rb:+e.target.value});
  g('mw_ar').onchange=e=>{try{localStorage.setItem('mwAutoRep',e.target.checked?'1':'0')}catch(x){}toast(e.target.checked?'Leitura urgente ao lançar: ligada':'Leitura urgente ao lançar: desligada')};
  g('mw_aj').onchange=e=>vai('crMwFilaAjuda',{ajuda:e.target.checked?1:0});
  w.querySelectorAll('.mwsolta').forEach(b=>b.onclick=()=>vai('crMwFilaAtribui',{keys:Object.values(MWQ.q).filter(x=>x.st=='p'&&x.rb==+b.dataset.n).map(x=>x.key),rb:0}));
